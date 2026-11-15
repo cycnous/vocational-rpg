@@ -1,0 +1,241 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Player;
+use App\Models\Event;
+use App\Models\EventOption;
+use App\Models\Ending;
+use App\Models\GameRecord;
+
+class GameController extends Controller
+{
+    /**
+     * 顯示首頁 / 創角畫面
+     */
+    public function welcome()
+    {
+        // 💡 貼心小技巧：
+        // 如果你未來想做「自動讀檔」，可以在這裡檢查如果玩家瀏覽器有記錄 code，
+        // 就可以直接 redirect()->to('/game/' . $code)，不用每次都重新創角！
+
+        return view('welcome');
+    }
+
+    /**
+     * 顯示遊戲主畫面
+     */
+    public function index($code)
+    {
+        // 用 6 碼隨機碼找出玩家，找不到就回傳 404
+        $player = Player::where('code', $code)->firstOrFail();
+
+        return view('game', compact('player'));
+    }
+
+    /**
+     * 1. 初始化新遊戲
+     */
+    public function start(Request $request)
+    {
+        // 1. 取得前端傳來的身分代號，若沒傳則預設為 graduate
+        $bgKey = $request->input('background_class', 'graduate');
+
+        // 2. 從 config/game.php 讀取該身分對應的數值設定
+        $config = config("game.backgrounds.{$bgKey}", config('game.backgrounds.graduate'));
+
+        // 3. 建立一筆新玩家資料，將設定檔的數值動態代入
+        $player = Player::create([
+            'player_name'      => $request->input('name', '匿名工程師'),
+            'background_class' => $bgKey,
+            'code_power'       => $config['code_power'],       // 讀取設定檔的程式力
+            'san_value'        => $config['san_value'],        // 讀取設定檔的理智值
+            'liver_health'     => $config['liver_health'],     // 讀取設定檔的肝指數
+            'attendance_hours' => $config['attendance_hours'], // 讀取設定檔的出勤額度
+            'rescue_chances'   => 2,                           // 救援機會
+            'current_week'     => 1,                           // 從第 1 週開始
+            'triggered_events' => json_encode([]),             // 已觸發事件記錄
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => '遊戲開始！歡迎來到職訓局地獄。',
+            'player' => $player
+        ]);
+    }
+
+    /**
+     * 2. 取得當前週數的事件（支援主線鎖定、三階段隨機池與身分專屬選項過濾）
+     */
+    public function getCurrentEvent(Request $request, $code)
+    {
+        // 用 6 碼 code 找出玩家，找不到就報 404
+        $player = Player::where('code', $code)->firstOrFail();
+        $currentWeek = $player->current_week;
+        $triggered = json_decode($player->triggered_events ?? '[]', true);
+
+        // 1. 優先檢查：是不是固定主線節點 (第 1, 6, 12 週)
+        $event = Event::where('event_type', 'main')
+            ->where('trigger_week', $currentWeek)
+            ->with('options')
+            ->first();
+
+        // 2. 如果不是主線節點，則根據當前週數判斷屬於哪個 phase，從隨機池抽取
+        if (!$event) {
+            // 判斷當前週數所處的遊戲階段
+            $phase = 'early'; // 第 1 ~ 4 週
+            if ($currentWeek >= 5 && $currentWeek <= 9) {
+                $phase = 'midterm'; // 第 5 ~ 9 週
+            } elseif ($currentWeek >= 10) {
+                $phase = 'late'; // 第 10 ~ 12 週
+            }
+
+            // 從對應階段的隨機事件池中抽取一個未觸發過的事件
+            $event = Event::where('event_type', 'random')
+                ->where('phase', $phase)
+                ->whereNotIn('id', $triggered)
+                ->with('options')
+                ->inRandomOrder()
+                ->first();
+
+            // 若該階段的事件都已經被抽光了，則放寬限制，允許從該階段隨機重抽
+            if (!$event) {
+                $event = Event::where('event_type', 'random')
+                    ->where('phase', $phase)
+                    ->with('options')
+                    ->inRandomOrder()
+                    ->first();
+            }
+        }
+
+        // 3. 【身分專屬選項過濾】只保留通用選項，或符合玩家當前背景身分的選項
+        if ($event && $event->options) {
+            $filteredOptions = $event->options->filter(function ($option) use ($player) {
+                // 如果 required_class 是空的代表所有人可選；若有填則必須跟玩家的 background_class 吻合
+                return is_null($option->required_class) || $option->required_class === $player->background_class;
+            });
+
+            // 將過濾後的選項重新賦值給事件物件
+            $event->setRelation('options', $filteredOptions->values());
+        }
+
+        return response()->json([
+            'success' => true,
+            'week' => $currentWeek,
+            'event' => $event,
+            'player' => $player
+        ]);
+    }
+
+    /**
+     * 3. 玩家做出選擇
+     */
+    public function makeChoice(Request $request)
+    {
+        $playerCode = $request->input('player_code');
+        $optionId = $request->input('option_id');
+
+        $player = Player::where('code', $playerCode)->firstOrFail();
+        $option = EventOption::findOrFail($optionId);
+
+        // 1. 套用數值變化 (理智與肝限制 0~100)
+        $player->code_power += $option->code_power_change;
+        $player->san_value = max(0, min(100, $player->san_value + $option->san_change));
+        $player->liver_health = max(0, min(100, $player->liver_health + $option->liver_change));
+
+        // 注意：若選項的 attendance_delta 為負數代表扣時數，或是正數代表累積請假時數，請依你的正負號習慣調整
+        // 這裡假設 attendance_hours 是「累積請假時數」，選項扣出勤額度(-1)代表請假時數增加(+1)，或直接累加
+        $player->attendance_hours += abs($option->attendance_delta ?? 0);
+
+        $endingId = null;
+
+        // 2. 優先判斷中途淘汰條件 (Bad Endings)
+        if ($player->liver_health <= 0) {
+            $endingId = 5; // 5: bad_liver
+        } elseif ($player->san_value <= 0) {
+            $endingId = 6; // 6: bad_san
+        } elseif ($player->attendance_hours > 48) {
+            $endingId = 7; // 7: bad_attendance
+        } else {
+            // 3. 推進週數
+            $player->current_week += 1;
+
+            // 4. 判斷第 12 週結訓結局 (True / Normal Endings)
+            if ($player->current_week > 12) {
+                if ($player->code_power >= 80) {
+                    $endingId = 2; // 2: 頂尖全端工程師 (高程式力通關)
+                } else {
+                    $endingId = 3; // 3: 平安結訓的轉職新星 (一般通關)
+                }
+            }
+        }
+
+        // 5. 若觸發任何結局，執行歸檔並刪除現行玩家
+        if ($endingId !== null) {
+            $ending = Ending::find($endingId); // 從 endings 表撈出結局標題與描述
+
+            $record = GameRecord::create([
+                'code' => $player->code,
+                'player_name' => $player->player_name, // 若 players 表欄位叫 player_name 請同步修改
+                'background_class' => $player->background_class,
+                'final_week' => min(12, $player->current_week),
+                'final_code_power' => $player->code_power,
+                'final_san_value' => $player->san_value,
+                'final_liver_health' => $player->liver_health,
+                'attendance_hours' => $player->attendance_hours,
+                'ending_id' => $endingId,
+                'finished_at' => now(),
+            ]);
+
+            // 從進行中玩家表移除
+            $player->delete();
+
+            return response()->json([
+                'success' => true,
+                'game_over' => true,
+                'record' => $record,
+                'ending' => [
+                    'id' => $endingId,
+                    'title' => $ending ? $ending->title : "結局 #{$endingId}",
+                    'description' => $ending ? $ending->description : '你的職訓局冒險畫下了句點。',
+                ]
+            ]);
+        }
+
+        // 尚未結束，儲存並繼續下一週
+        $player->save();
+
+        return response()->json([
+            'success' => true,
+            'game_over' => false,
+            'result_text' => $option->result_text,
+            'player' => $player
+        ]);
+    }
+
+    public function codex()
+    {
+        // 1. 生存排行榜資料 (前 10 名)
+        $topPlayers = GameRecord::with('ending')
+            ->orderByDesc('final_week')
+            ->orderByDesc('final_code_power')
+            ->limit(10)
+            ->get();
+
+        // 2. 圖鑑與結局統計資料
+        $totalGames = GameRecord::count();
+
+        $endings = Ending::all()->map(function ($ending) use ($totalGames) {
+            $count = GameRecord::where('ending_id', $ending->id)->count();
+            $ending->achievement_rate = $totalGames > 0 ? round(($count / $totalGames) * 100, 1) : 0;
+            $ending->total_achieved = $count;
+            return $ending;
+        });
+
+        $events = Event::with('options')->get();
+
+        // 回傳同一個視圖
+        return view('codex', compact('topPlayers', 'totalGames', 'endings', 'events'));
+    }
+}
