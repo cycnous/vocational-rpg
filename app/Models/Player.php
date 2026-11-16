@@ -2,40 +2,53 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Player extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
-        'code',
+        'player_code', // 記得將改名後的欄位加入白名單
         'player_name',
         'background_class',
         'current_week',
+        'phase',
         'code_power',
         'san_value',
         'liver_health',
-        'triggered_events'
+        'attendance_hours',
+        'emergency_rescue_count',
+        'missed_milestones_count',
+        'triggered_events',
+        'status',
     ];
 
-    // 當 Model 正在被建立時，自動產生 6 碼隨機數字
-    protected static function boot()
+    // 1. 自動執行區：當透過 Player::create() 建立新資料時自動觸發
+    protected static function booted(): void
     {
-        parent::boot();
-
-        static::creating(function ($player) {
-            if (empty($player->code)) {
-                // 產生 000000 ~ 999999 之間的 6 位數隨機字串（不足 6 位自動補 0）
-                $player->code = str_pad(mt_rand(0, 999999), 6, '0', STR_PAD_LEFT);
+        static::creating(function (Player $player) {
+            // 如果建立時沒有手動指定 player_code，就自動產生一組不重複的 6 碼
+            if (empty($player->player_code)) {
+                $player->player_code = self::generateUniqueCode();
             }
         });
     }
 
-    // 讓 Laravel 路由預設用 'code' 欄位去找資料，而不是用預設的 id
-    public function getRouteKeyName()
+    // 2. 專屬的防呆隨機碼產生器（剔除 0, O, 1, I, l 等易混淆字元）
+    public static function generateUniqueCode(int $length = 6): string
     {
-        return 'code';
+        $pool = '23456789abcdefghjkmnpqrstuvwxyz';
+
+        do {
+            $code = substr(str_shuffle(str_repeat($pool, $length)), 0, $length);
+            // 因為寫在 Player 類別裡面，直接用 self::where 檢查自己這張表即可
+        } while (self::where('player_code', $code)->exists());
+
+        return $code;
+    }
+
+    // 關聯設定：一個玩家擁有多筆遊戲日誌
+    public function logs()
+    {
+        return $this->hasMany(GameLog::class);
     }
 }

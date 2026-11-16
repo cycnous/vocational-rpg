@@ -8,6 +8,8 @@ use App\Models\Event;
 use App\Models\EventOption;
 use App\Models\Ending;
 use App\Models\GameRecord;
+use App\Models\GameLog;
+use Illuminate\Support\Str;
 
 class GameController extends Controller
 {
@@ -26,10 +28,10 @@ class GameController extends Controller
     /**
      * 顯示遊戲主畫面
      */
-    public function index($code)
+    public function index($player_code)
     {
         // 用 6 碼隨機碼找出玩家，找不到就回傳 404
-        $player = Player::where('code', $code)->firstOrFail();
+        $player = Player::where('player_code', $player_code)->firstOrFail();
 
         return view('game', compact('player'));
     }
@@ -68,55 +70,61 @@ class GameController extends Controller
     /**
      * 2. 取得當前週數的事件（支援主線鎖定、三階段隨機池與身分專屬選項過濾）
      */
-    public function getCurrentEvent(Request $request, $code)
+    public function getCurrentEvent(Request $request, $player_code)
     {
-        // 用 6 碼 code 找出玩家，找不到就報 404
-        $player = Player::where('code', $code)->firstOrFail();
+        $player = Player::where('player_code', $player_code)->firstOrFail();
         $currentWeek = $player->current_week;
-        $triggered = json_decode($player->triggered_events ?? '[]', true);
 
-        // 1. 優先檢查：是不是固定主線節點 (第 1, 6, 12 週)
-        $event = Event::where('event_type', 'main')
-            ->where('trigger_week', $currentWeek)
-            ->with('options')
-            ->first();
+        $event = null;
+        // 1. 如果玩家已經有當週鎖定的事件，直接抓出來，避免 F5 重抽
+        if ($player->current_event_id) {
+            $event = Event::with('options')->find($player->current_event_id);
+        }
 
-        // 2. 如果不是主線節點，則根據當前週數判斷屬於哪個 phase，從隨機池抽取
+        // 2. 如果沒有，才進行主線或隨機池抽選
         if (!$event) {
-            // 判斷當前週數所處的遊戲階段
-            $phase = 'early'; // 第 1 ~ 4 週
-            if ($currentWeek >= 5 && $currentWeek <= 9) {
-                $phase = 'midterm'; // 第 5 ~ 9 週
-            } elseif ($currentWeek >= 10) {
-                $phase = 'late'; // 第 10 ~ 12 週
-            }
-
-            // 從對應階段的隨機事件池中抽取一個未觸發過的事件
-            $event = Event::where('event_type', 'random')
-                ->where('phase', $phase)
-                ->whereNotIn('id', $triggered)
+            $event = Event::where('event_type', 'main')
+                ->where('trigger_week', $currentWeek)
                 ->with('options')
-                ->inRandomOrder()
                 ->first();
 
-            // 若該階段的事件都已經被抽光了，則放寬限制，允許從該階段隨機重抽
             if (!$event) {
+                $triggered = json_decode($player->triggered_events ?? '[]', true);
+                $phase = 'early';
+                if ($currentWeek >= 5 && $currentWeek <= 9) {
+                    $phase = 'midterm';
+                } elseif ($currentWeek >= 10) {
+                    $phase = 'late';
+                }
+
                 $event = Event::where('event_type', 'random')
                     ->where('phase', $phase)
+                    ->whereNotIn('id', $triggered)
                     ->with('options')
                     ->inRandomOrder()
                     ->first();
+
+                if (!$event) {
+                    $event = Event::where('event_type', 'random')
+                        ->where('phase', $phase)
+                        ->with('options')
+                        ->inRandomOrder()
+                        ->first();
+                }
+            }
+
+            // 將抽到的事件 ID 記錄在玩家身上
+            if ($event) {
+                $player->current_event_id = $event->id;
+                $player->save();
             }
         }
 
-        // 3. 【身分專屬選項過濾】只保留通用選項，或符合玩家當前背景身分的選項
+        // 身分專屬選項過濾
         if ($event && $event->options) {
             $filteredOptions = $event->options->filter(function ($option) use ($player) {
-                // 如果 required_class 是空的代表所有人可選；若有填則必須跟玩家的 background_class 吻合
                 return is_null($option->required_class) || $option->required_class === $player->background_class;
             });
-
-            // 將過濾後的選項重新賦值給事件物件
             $event->setRelation('options', $filteredOptions->values());
         }
 
@@ -136,21 +144,41 @@ class GameController extends Controller
         $playerCode = $request->input('player_code');
         $optionId = $request->input('option_id');
 
-        $player = Player::where('code', $playerCode)->firstOrFail();
-        $option = EventOption::findOrFail($optionId);
+        $player = Player::where('player_code', $playerCode)->firstOrFail();
+        // 確保把關聯的 event 一起載入，以便取得 event_id 與 title
+        $option = EventOption::with('event')->findOrFail($optionId);
 
-        // 1. 套用數值變化 (理智與肝限制 0~100)
+        // 1. 【新增】將當前事件 ID 記錄到已觸發事件中（避免隨機事件重複抽到）
+        $triggered = json_decode($player->triggered_events ?? '[]', true);
+        if ($option->event_id && !in_array($option->event_id, $triggered)) {
+            $triggered[] = $option->event_id;
+            $player->triggered_events = json_encode($triggered);
+        }
+
+        // 2. 建立 Git 紀錄 (game_logs)
+        $commitHash = Str::lower(Str::random(6)); // 產生隨機 6 碼如 f4c2e1
+
+        GameLog::create([
+            'player_id' => $player->id,
+            'week_number' => $player->current_week,
+            'commit_hash' => $commitHash,
+            'event_title' => $option->event->title ?? '日常衝刺事件',
+            'chosen_option' => $option->content,
+            'result_feedback' => $option->result_text,
+            'code_power_delta' => $option->code_power_change,
+            'san_delta' => $option->san_change,
+            'liver_delta' => $option->liver_change,
+        ]);
+
+        // 3. 套用數值變化 (理智與肝限制 0~100)
         $player->code_power += $option->code_power_change;
         $player->san_value = max(0, min(100, $player->san_value + $option->san_change));
         $player->liver_health = max(0, min(100, $player->liver_health + $option->liver_change));
-
-        // 注意：若選項的 attendance_delta 為負數代表扣時數，或是正數代表累積請假時數，請依你的正負號習慣調整
-        // 這裡假設 attendance_hours 是「累積請假時數」，選項扣出勤額度(-1)代表請假時數增加(+1)，或直接累加
         $player->attendance_hours += abs($option->attendance_delta ?? 0);
 
         $endingId = null;
 
-        // 2. 優先判斷中途淘汰條件 (Bad Endings)
+        // 4. 優先判斷中途淘汰條件 (Bad Endings)
         if ($player->liver_health <= 0) {
             $endingId = 5; // 5: bad_liver
         } elseif ($player->san_value <= 0) {
@@ -158,26 +186,27 @@ class GameController extends Controller
         } elseif ($player->attendance_hours > 48) {
             $endingId = 7; // 7: bad_attendance
         } else {
-            // 3. 推進週數
+            // 5. 推進週數
             $player->current_week += 1;
+            $player->current_event_id = null;
 
-            // 4. 判斷第 12 週結訓結局 (True / Normal Endings)
+            // 6. 判斷第 12 週結訓結局 (True / Normal Endings)
             if ($player->current_week > 12) {
                 if ($player->code_power >= 80) {
-                    $endingId = 2; // 2: 頂尖全端工程師 (高程式力通關)
+                    $endingId = 2; // 2: 頂尖全端工程師
                 } else {
-                    $endingId = 3; // 3: 平安結訓的轉職新星 (一般通關)
+                    $endingId = 3; // 3: 平安結訓的轉職新星
                 }
             }
         }
 
-        // 5. 若觸發任何結局，執行歸檔並刪除現行玩家
+        // 7. 若觸發任何結局，執行歸檔並刪除現行玩家
         if ($endingId !== null) {
-            $ending = Ending::find($endingId); // 從 endings 表撈出結局標題與描述
+            $ending = Ending::find($endingId);
 
             $record = GameRecord::create([
-                'code' => $player->code,
-                'player_name' => $player->player_name, // 若 players 表欄位叫 player_name 請同步修改
+                'player_code' => $player->player_code,
+                'player_name' => $player->player_name,
                 'background_class' => $player->background_class,
                 'final_week' => min(12, $player->current_week),
                 'final_code_power' => $player->code_power,
@@ -188,7 +217,6 @@ class GameController extends Controller
                 'finished_at' => now(),
             ]);
 
-            // 從進行中玩家表移除
             $player->delete();
 
             return response()->json([
@@ -203,14 +231,23 @@ class GameController extends Controller
             ]);
         }
 
-        // 尚未結束，儲存並繼續下一週
+        // 尚未結束，儲存玩家狀態（包含更新後的週數與 triggered_events）
         $player->save();
 
         return response()->json([
             'success' => true,
             'game_over' => false,
             'result_text' => $option->result_text,
-            'player' => $player
+            'player' => $player,
+            // 💡 這裡就是引言提到的部分：回傳給前端 JS 即時渲染用
+            'latest_log' => [
+                'week_number' => $player->current_week,
+                'event_title' => $option->event->title ?? '日常衝刺事件',
+                'chosen_option' => $option->content,
+                'code_power_delta' => $option->code_power_change,
+                'san_delta' => $option->san_change,
+                'liver_delta' => $option->liver_change,
+            ]
         ]);
     }
 

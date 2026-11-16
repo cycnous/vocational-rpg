@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('game_records', function (Blueprint $table) {
             $table->id();                                   // 主鍵 ID (game_id)
-            $table->string('code')->unique()->comment('6碼對外隨機識別碼');
+            $table->string('player_code')->unique()->comment('6碼對外隨機識別碼');
             $table->string('player_name', 50)->comment('玩家學員暱稱');
             $table->string('background_class', 30)->comment('選擇的身分代碼');       // (laid_off, fresh_grad, survivor, veteran)
             $table->tinyInteger('final_week')->comment('最終存活週數');              //（1–12）

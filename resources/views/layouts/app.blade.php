@@ -19,54 +19,45 @@
     <!-- 全站統一的設計風格 (Design System) -->
     <style>
         :root {
-            --bg-main: #FAF7F2;
-            /* 溫暖米色背景 (對應 MORANDI 暖色) */
-            --paper-border: #E6DFD5;
-            /* 紙張/卡片邊框色 */
-            --primary-morandi: #3B7A87;
-            /* 莫蘭迪藍綠色 (主色調) */
-            --primary-hover: #306571;
-            /* 主色調 Hover */
-            --text-main: #2C3E50;
-            /* 文字主色 */
-            --card-bg: #FFFFFF;
-            /* 卡片背景白 */
+            --cyber-bg: #0d1117;
+            /* 終端機深色背景 */
+            --cyber-card: #161b22;
+            /* Notion 風格深色卡片 */
+            --cyber-border: #30363d;
+            /* 科技感外框線 */
+            --cyber-text: #c9d1d9;
+            /* 標準文字灰白 */
+            --terminal-green: #3fb950;
+            /* 終端機成功綠字 */
+            --terminal-cyan: #58a6ff;
+            /* 終端機藍色高亮 */
+            --terminal-amber: #d29922;
+            /* 警告黃橘色 */
         }
 
         body {
-            background-color: var(--bg-main);
-            color: var(--text-main);
-            font-family: 'Noto Sans TC', sans-serif;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
+            background-color: var(--cyber-bg) !important;
+            color: var(--cyber-text) !important;
         }
 
-        /* 統一卡片與容器質感 (紙張陰影與圓角) */
-        .card,
-        .notebook-container {
-            background-color: var(--card-bg);
-            border: 1px solid var(--paper-border) !important;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
-            border-radius: 12px;
+        /* Cyberpunk Notion 卡片 */
+        .cyber-card {
+            background-color: var(--cyber-card) !important;
+            border: 1px solid var(--cyber-border) !important;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
         }
 
-        /* 統一按鈕風格 (符合莫蘭迪色系) */
-        .btn-primary {
-            background-color: var(--primary-morandi);
-            border-color: var(--primary-morandi);
-        }
-
-        .btn-primary:hover {
-            background-color: var(--primary-hover);
-            border-color: var(--primary-hover);
-        }
-
-        /* 統一導覽列風格 */
-        .navbar {
-            background-color: var(--card-bg);
-            border-bottom: 1px solid var(--paper-border);
+        /* 終端機 Git Log 終端區塊 */
+        .terminal-sidebar {
+            background-color: #090d12;
+            border: 1px solid var(--cyber-border);
+            border-radius: 8px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            color: var(--terminal-green);
+            max-height: 450px;
+            overflow-y: auto;
         }
 
         /* 讓各頁面可以自由擴充專屬樣式 */

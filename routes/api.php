@@ -21,5 +21,5 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 // --- 我們的專題遊戲 API 路由 ---
 Route::post('/game/start', [GameController::class, 'start']);
-Route::get('/game/event/{code}', [GameController::class, 'getCurrentEvent']);
+Route::get('/game/event/{player_code}', [GameController::class, 'getCurrentEvent']);
 Route::post('/game/choice', [GameController::class, 'makeChoice']);

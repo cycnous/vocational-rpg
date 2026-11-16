@@ -2,50 +2,38 @@
 
 @section('styles')
 <style>
-    /* 筆記本外觀容器 */
-    .notebook-container {
-        background-color: #FAF7F2;
-        border: 1px solid #E6DFD5;
-        border-left: 8px solid #3B7A87;
-        /* 莫蘭迪藍綠色書脊 */
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-        border-radius: 12px;
-        position: relative;
+    /* Cyberpunk Notion 卡片與終端機外觀 */
+    .cyber-card {
+        background-color: #161b22 !important;
+        border: 1px solid #30363d !important;
+        border-radius: 10px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        color: #c9d1d9;
     }
 
-    .notebook-header {
-        border-bottom: 2px dashed #D3C9BE;
-        padding-bottom: 15px;
-        margin-bottom: 20px;
-    }
-
-    /* 歷史週記區塊（像翻閱日誌一樣往下累積） */
-    .journal-log {
-        max-height: 200px;
+    .terminal-sidebar {
+        background-color: #090d12;
+        border: 1px solid #30363d;
+        border-radius: 8px;
+        font-family: 'Fira Code', monospace;
+        font-size: 0.85rem;
+        color: #3fb950;
+        max-height: 480px;
         overflow-y: auto;
-        font-size: 0.9rem;
-        color: #555;
-        border-left: 2px solid #3B7A87;
-        padding-left: 12px;
-        margin-bottom: 20px;
-        background: rgba(255, 255, 255, 0.6);
-        border-radius: 4px;
-        padding: 10px;
     }
 
-    /* 當前週次的打字機文字區域 */
     .diary-content {
-        font-family: 'Noto Sans TC', sans-serif;
+        font-family: 'Fira Code', 'Noto Sans TC', monospace;
         line-height: 1.8;
-        color: #2C3E50;
-        min-height: 90px;
-        background: #FFFFFF;
+        color: #c9d1d9;
+        min-height: 100px;
+        background: #0d1117;
         padding: 15px;
         border-radius: 8px;
-        border: 1px solid #E6DFD5;
+        border: 1px solid #30363d;
     }
 
-    /* 數值變動時的閃爍動畫特效 */
+    /* 數值閃爍動畫 */
     @keyframes statPulse {
         0% {
             transform: scale(1);
@@ -53,7 +41,7 @@
 
         50% {
             transform: scale(1.25);
-            color: #28a745;
+            color: #3fb950;
             font-weight: bold;
         }
 
@@ -66,12 +54,12 @@
         animation: statPulse 0.6s ease-in-out;
     }
 
-    /* 數值飄出特效容器與動畫 */
     .stat-wrapper {
         position: relative;
         display: inline-block;
     }
 
+    /* 數值飄出動畫 */
     @keyframes floatUpAndFade {
         0% {
             opacity: 1;
@@ -98,48 +86,61 @@
 @endsection
 
 @section('content')
-<div class="row justify-content-center">
-    <div class="col-md-8">
+<div class="container py-4">
+    <div class="row g-4">
 
-        <!-- 筆記本主容器 -->
-        <div class="notebook-container p-4 p-md-5" id="game-container">
-
-            <!-- 1. 筆記本上方：即時狀態列 -->
-            <div class="notebook-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <div>
-                    <span class="badge bg-dark fs-6" id="week-badge">第 {{ $player->current_week }} 週</span>
-                    <span class="ms-2 fw-bold text-secondary"><i class="fa-solid fa-user-graduate"></i> {{ $player->name }}</span>
-                    <span class="badge bg-info text-dark ms-2">{{ $player->background_class }}</span>
+        <!-- 左側：Sprint 任務看板 (Notion / Cyberpunk 風格) -->
+        <div class="col-lg-7">
+            <div class="cyber-card p-4 mb-3">
+                <div class="d-flex justify-content-between align-items-center border-bottom border-secondary pb-3 mb-3">
+                    <div>
+                        <span class="badge bg-success text-dark fs-6 font-monospace" id="week-badge">第 {{ $player->current_week }} 週</span>
+                        <span class="ms-2 fw-bold text-light"><i class="fa-solid fa-user-ninja text-info"></i> {{ $player->name }}</span>
+                        <span class="badge bg-secondary text-light ms-2 font-monospace">{{ $player->background_class }}</span>
+                    </div>
+                    <div class="d-flex gap-3 small font-monospace">
+                        <div>💻 Code: <span class="stat-wrapper"><span id="stat-code" class="text-success fw-bold">{{ $player->code_power }}</span></span></div>
+                        <div>🧠 San: <span class="stat-wrapper"><span id="stat-san" class="text-info fw-bold">{{ $player->san_value }}</span></span></div>
+                        <div>🍺 Liver: <span class="stat-wrapper"><span id="stat-liver" class="text-danger fw-bold">{{ $player->liver_health }}</span></span></div>
+                    </div>
                 </div>
-                <div class="d-flex gap-4 fs-6">
-                    <div>💻 程式力: <span class="stat-wrapper"><span id="stat-code" class="fw-bold text-success">{{ $player->code_power }}</span></span></div>
-                    <div>🧠 理智: <span class="stat-wrapper"><span id="stat-san" class="fw-bold text-primary">{{ $player->san_value }}</span></span></div>
-                    <div>🍺 肝指數: <span class="stat-wrapper"><span id="stat-liver" class="fw-bold text-danger">{{ $player->liver_health }}</span></span></div>
+
+                <h4 class="fw-bold text-light mb-3" id="event-title">{{ $currentEvent->title ?? '載入中...' }}</h4>
+                <div class="diary-content fs-6 mb-4" id="typewriter-text">
+                    Initializing sprint environment...
+                </div>
+
+                <div class="d-grid gap-2" id="options-container">
+                    @if(isset($currentEvent) && $currentEvent->options)
+                    @foreach($currentEvent->options as $opt)
+                    <button class="btn btn-outline-light text-start py-2 px-3 option-btn border-secondary" data-id="{{ $opt->id }}">
+                        <i class="fa-solid fa-terminal text-success me-2"></i> {{ $opt->content }}
+                    </button>
+                    @endforeach
+                    @endif
                 </div>
             </div>
+        </div>
 
-            <!-- 2. 歷史日記紀錄區 -->
-            <div class="journal-log" id="journal-history">
-                <div class="text-muted fst-italic"><i class="fa-solid fa-book-open"></i> 筆記本翻開了，紀錄著妳在職訓局的點滴...</div>
-            </div>
-
-            <!-- 3. 本週事件與打字機內文區 -->
-            <div class="mb-4">
-                <h4 class="fw-bold text-dark mb-2" id="event-title">{{ $currentEvent->title ?? '載入中...' }}</h4>
-                <div class="diary-content fs-5" id="typewriter-text">正在翻閱本週行事曆...</div>
-            </div>
-
-            <!-- 4. 選項按鈕區 -->
-            <div class="d-grid gap-2" id="options-container">
-                @if(isset($currentEvent) && $currentEvent->options)
-                @foreach($currentEvent->options as $opt)
-                <button class="btn btn-outline-dark text-start py-2 px-3 option-btn" data-id="{{ $opt->id }}">
-                    <i class="fa-solid fa-pen-nib me-2 text-primary"></i> {{ $opt->content }}
-                </button>
+        <!-- 右側：即時 Git Log 終端機紀錄 -->
+        <div class="col-lg-5">
+            <div class="terminal-sidebar p-3 flex-grow-1" id="git-log-container">
+                <div class="text-muted fst-italic"># On branch feature/survival-rpg</div>
+                <div class="text-muted fst-italic mb-2"># Terminal logs initialized...</div>
+                @if(isset($player->logs))
+                @foreach($player->logs as $log)
+                <div class="mb-2 border-bottom border-secondary pb-1">
+                    <span class="text-warning">[Week {{ $log->week_number }}] {{ $log->event_title }}</span>
+                    <div class="text-light small ms-2">> 選擇：{{ $log->chosen_option }}</div>
+                    <div class="text-success small ms-2">
+                        Code: {{ $log->code_power_delta >= 0 ? '+'.$log->code_power_delta : $log->code_power_delta }} |
+                        San: {{ $log->san_delta >= 0 ? '+'.$log->san_delta : $log->san_delta }} |
+                        Liver: {{ $log->liver_delta >= 0 ? '+'.$log->liver_delta : $log->liver_delta }}
+                    </div>
+                </div>
                 @endforeach
                 @endif
             </div>
-
         </div>
 
     </div>
@@ -148,16 +149,13 @@
 
 @section('scripts')
 <script>
-    const playerCode = "{{ $player->code }}";
+    const playerCode = "{{ $player->player_code }}";
 
     document.addEventListener("DOMContentLoaded", function() {
-        // 頁面載入完成後，自動向後端 API 請求當前週次的事件
         loadCurrentEvent();
     });
 
-    // ==========================================
-    // 1. 核心工具：打字機逐字特效函式
-    // ==========================================
+    // 1. 打字機逐字特效
     function typeWriter(elementId, text, speed = 20, callback = null) {
         const el = document.getElementById(elementId);
         if (!el) return;
@@ -176,37 +174,27 @@
         typing();
     }
 
-    // ==========================================
-    // 2. 載入當前週次事件 API
-    // ==========================================
+    // 2. 載入當前事件
     async function loadCurrentEvent() {
         try {
             const response = await fetch(`/api/game/event/${playerCode}`);
             const data = await response.json();
-
             if (!data.success) {
                 alert('無法載入事件：' + (data.message || '未知錯誤'));
                 return;
             }
-
-            // 更新上方狀態列的週數
             document.getElementById('week-badge').innerText = `第 ${data.week} 週`;
-
             const event = data.event;
             if (event) {
                 document.getElementById('event-title').innerText = event.title;
-
-                // 用打字機特效印出事件描述
                 typeWriter('typewriter-text', event.description, 20, () => {
                     const optionsBox = document.getElementById('options-container');
                     optionsBox.innerHTML = '';
-
-                    // 動態產生選項按鈕
                     event.options.forEach(opt => {
                         const btn = document.createElement('button');
-                        btn.className = 'btn btn-outline-dark text-start py-2 px-3 option-btn mb-2';
+                        btn.className = 'btn btn-outline-light text-start py-2 px-3 option-btn mb-2 border-secondary';
                         btn.setAttribute('data-id', opt.id);
-                        btn.innerHTML = `<i class="fa-solid fa-pen-nib me-2 text-primary"></i> ${opt.content}`;
+                        btn.innerHTML = `<i class="fa-solid fa-terminal text-success me-2"></i> ${opt.content}`;
                         optionsBox.appendChild(btn);
                     });
                     bindOptionEvents();
@@ -217,27 +205,21 @@
         }
     }
 
-    // ==========================================
-    // 3. 綁定選項按鈕點擊事件
-    // ==========================================
+    // 3. 綁定按鈕點擊
     function bindOptionEvents() {
         document.querySelectorAll('.option-btn').forEach(btn => {
             btn.onclick = function() {
                 const optionId = this.getAttribute('data-id');
-                const optionText = this.innerText; // 直接抓取按鈕上的文字
+                const optionText = this.innerText;
                 makeChoice(optionId, optionText);
             };
         });
     }
 
-    // ==========================================
-    // 4. 點擊選項後的非同步互動流程
-    // ==========================================
+    // 4. 做出抉擇與送出 API
     async function makeChoice(optionId, optionText) {
         const optionsBox = document.getElementById('options-container');
-        const eventTitle = document.getElementById('event-title').innerText; // 取得當前事件標題
-
-        optionsBox.innerHTML = '<p class="text-muted text-center py-2"><i class="fa-solid fa-spinner fa-spin"></i> 正在寫下本週筆記與結算數值...</p>';
+        optionsBox.innerHTML = '<p class="text-secondary text-center py-2"><i class="fa-solid fa-spinner fa-spin text-success"></i> 正在執行 git commit 並結算數值...</p>';
 
         try {
             const response = await fetch('/api/game/choice', {
@@ -254,42 +236,47 @@
             });
 
             const data = await response.json();
-
             if (!data.success) {
                 alert(data.message || '操作失敗');
                 return;
             }
 
-            // 檢查遊戲是否結束（觸發結算跳轉）
+            // 檢查遊戲是否結束
             if (data.game_over) {
-                window.location.href = `/game/result/${data.record.code}`;
+                window.location.href = `/game/result/${data.record.player_code}`;
                 return;
             }
 
-            // 1. 將完整的週記內容（事件 + 選擇 + 結果）寫入上方歷史日記
-            const historyBox = document.getElementById('journal-history');
-            historyBox.innerHTML += `
-            <div class="mb-3 pb-2 border-bottom border-secondary-subtle">
-                <div class="fw-bold text-dark"><i class="fa-solid fa-book-bookmark text-primary"></i> 第 ${data.player.current_week - 1} 週：${eventTitle}</div>
-                <div class="text-secondary small ms-3">👉 抉擇：${optionText}</div>
-                <div class="text-muted small ms-3 fst-italic">💬 記事：${data.result_text}</div>
+            // 即時將新的 git commit 寫入右側終端機紀錄
+            const logContainer = document.getElementById('git-log-container');
+            if (data.latest_log) {
+                logContainer.innerHTML += `
+        <div class="mb-2 border-bottom border-secondary pb-1">
+            <span class="text-warning">[Week ${data.latest_log.week_number}] ${data.latest_log.event_title}</span>
+            <div class="text-light small ms-2">> 選擇：${data.latest_log.chosen_option}</div>
+            <div class="text-success small ms-2">
+                Code: ${data.latest_log.code_power_delta >= 0 ? '+' + data.latest_log.code_power_delta : data.latest_log.code_power_delta} | 
+                San: ${data.latest_log.san_delta >= 0 ? '+' + data.latest_log.san_delta : data.latest_log.san_delta} | 
+                Liver: ${data.latest_log.liver_delta >= 0 ? '+' + data.latest_log.liver_delta : data.latest_log.liver_delta}
             </div>
-        `;
-            historyBox.scrollTop = historyBox.scrollHeight;
+        </div>
+    `;
+                logContainer.scrollTop = logContainer.scrollHeight;
+            }
 
-            // 2. 更新上方狀態列（帶有數值閃爍特效）
+            // 更新上方狀態列（帶有閃爍與飄出特效）
             updateStatusBarWithAnimation(data.player);
 
-            // 3. 載入下一週事件並執行打字機特效
+            // 載入下一週事件與打字機特效
             if (data.next_event) {
                 document.getElementById('event-title').innerText = data.next_event.title;
                 typeWriter('typewriter-text', data.next_event.description, 20, () => {
                     optionsBox.innerHTML = '';
                     data.next_event.options.forEach(opt => {
                         const newBtn = document.createElement('button');
-                        newBtn.className = 'btn btn-outline-dark text-start py-2 px-3 option-btn mb-2';
+                        newBtn.className = 'btn btn-outline-light text-start py-2 px-3 option-btn mb-2 border-secondary';
                         newBtn.setAttribute('data-id', opt.id);
-                        newBtn.innerHTML = `<i class="fa-solid fa-pen-nib me-2 text-primary"></i> ${opt.content}`;
+                        newBtn.innerHTML = `<i class="fa-solid fa-terminal text-success me-2"></i> ${opt.content}`;
                         optionsBox.appendChild(newBtn);
                     });
                     bindOptionEvents();
@@ -304,9 +291,7 @@
         }
     }
 
-    // ==========================================
-    // 5. 數值變動閃爍與飄出特效
-    // ==========================================
+    // 5. 數值閃爍與飄出特效
     function updateStatusBarWithAnimation(newPlayer) {
         updateStatWithFlash('stat-code', newPlayer.code_power);
         updateStatWithFlash('stat-san', newPlayer.san_value);
@@ -317,28 +302,21 @@
     function updateStatWithFlash(elementId, newValue) {
         const el = document.getElementById(elementId);
         const oldValue = parseInt(el.innerText) || 0;
-        const diff = newValue - oldValue; // 計算變動差值
-
+        const diff = newValue - oldValue;
         el.innerText = newValue;
 
         if (diff !== 0) {
-            // 1. 數字本體放大閃爍
             el.classList.add('stat-flash');
             setTimeout(() => {
                 el.classList.remove('stat-flash');
             }, 600);
 
-            // 2. 動態產生飄出的小數字 (+5 或 -2)
             const wrapper = el.closest('.stat-wrapper');
             if (wrapper) {
                 const badge = document.createElement('span');
-                // 大於 0 顯示綠色正數，小於 0 顯示紅色負數
                 badge.className = `floating-diff ${diff > 0 ? 'text-success' : 'text-danger'}`;
                 badge.innerText = (diff > 0 ? '+' + diff : diff);
-
                 wrapper.appendChild(badge);
-
-                // 動畫結束（0.8秒後）自動從 DOM 移除該元素
                 setTimeout(() => {
                     badge.remove();
                 }, 800);

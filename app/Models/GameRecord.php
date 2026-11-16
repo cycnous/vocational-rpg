@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class GameRecord extends Model
 {
     protected $fillable = [
-        'code',
+        'player_code',
         'player_name',
         'background_class',
         'final_week',

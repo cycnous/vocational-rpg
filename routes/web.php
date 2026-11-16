@@ -8,12 +8,12 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [GameController::class, 'welcome']);
 
 // 2. 遊戲主畫面：接收玩家 6碼隨機碼
-Route::get('/game/{code}', [GameController::class, 'index']);
+Route::get('/game/{player_code}', [GameController::class, 'index']);
 
 // 3. 顯示遊戲結算畫面
-Route::get('/game/result/{code}', function ($code) {
+Route::get('/game/result/{player_code}', function ($player_code) {
     // 從歷史紀錄表中尋找該玩家的結算資料
-    $record = GameRecord::where('code', $code)->firstOrFail();
+    $record = GameRecord::where('player_code', $player_code)->firstOrFail();
     // 透過 Eloquent 關聯取得結局資料
     $ending = $record->ending; 
     

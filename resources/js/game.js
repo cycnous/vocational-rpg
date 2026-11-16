@@ -1,6 +1,6 @@
-// 全域記錄當前玩家狀態
+// 全域記錄當前玩家狀態（統一改用 playerCode）
 let gameState = {
-    playerId: null,
+    playerCode: null,
     playerData: null
 };
 
@@ -16,12 +16,19 @@ async function handleStartGame(name, backgroundClass) {
             body: JSON.stringify({ name: name, background_class: backgroundClass })
         });
         const data = await response.json();
-        
+
+        console.log("後端回傳的 data：", data);
+        console.log("當前 gameState 記錄的 ID：", gameState.playerId);
+
         if (data.success) {
-            gameState.playerId = data.player.id;
+            // 💡 確保這裡抓的是後端回傳的新欄位 player_code
+            gameState.playerCode = data.player.player_code;
             gameState.playerData = data.player;
-            
-            // 切換到遊戲主畫面，並載入第一週事件
+
+            // 如果這裡有需要做頁面跳轉（例如導向遊戲主畫面網址），請確保帶入 playerCode：
+            // window.location.href = `/game/${gameState.playerCode}`;
+
+            // 或者如果是單頁應用程式（SPA）切換視圖：
             switchView('game');
             loadCurrentEvent();
         }
@@ -33,9 +40,10 @@ async function handleStartGame(name, backgroundClass) {
 // 2. 取得當前週數與事件
 async function loadCurrentEvent() {
     try {
-        const response = await fetch(`http://127.0.0.1:8000/api/game/event/${gameState.playerId}`);
+        // 💡 確保這裡帶入的是 6 碼 playerCode
+        const response = await fetch(`http://127.0.0.1:8000/api/game/event/${gameState.playerCode}`);
         const data = await response.json();
-        
+
         // 更新畫面上的狀態與事件內容
         updateStatusBar(data.player);
         renderEventCard(data.week, data.event);
@@ -54,7 +62,8 @@ async function makeChoice(optionId) {
                 'Accept': 'application/json'
             },
             body: JSON.stringify({
-                player_id: gameState.playerId,
+                // 💡 傳給後端的識別碼也對應改成 player_code
+                player_code: gameState.playerCode,
                 option_id: optionId
             })
         });
@@ -69,7 +78,7 @@ async function makeChoice(optionId) {
         // 若遊戲繼續，更新狀態並載入下一週事件
         gameState.playerData = data.player;
         updateStatusBar(data.player);
-        
+
         // 顯示選項帶來的結果回饋，然後進入下一週
         alert(data.result_text);
         loadCurrentEvent();
