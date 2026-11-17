@@ -239,8 +239,8 @@ class GameController extends Controller
             'game_over' => false,
             'result_text' => $option->result_text,
             'player' => $player,
-            // 💡 這裡就是引言提到的部分：回傳給前端 JS 即時渲染用
             'latest_log' => [
+                'commit_hash' => $commitHash,
                 'week_number' => $player->current_week,
                 'event_title' => $option->event->title ?? '日常衝刺事件',
                 'chosen_option' => $option->content,

@@ -130,7 +130,8 @@
                 @if(isset($player->logs))
                 @foreach($player->logs as $log)
                 <div class="mb-2 border-bottom border-secondary pb-1">
-                    <span class="text-warning">[Week {{ $log->week_number }}] {{ $log->event_title }}</span>
+                    <span class="text-warning fw-bold">commit {{ $log->commit_hash }}</span>
+                    <div class="text-warning">[Week {{ $log->week_number }}] {{ $log->event_title }}</div>
                     <div class="text-light small ms-2">> 選擇：{{ $log->chosen_option }}</div>
                     <div class="text-success small ms-2">
                         Code: {{ $log->code_power_delta >= 0 ? '+'.$log->code_power_delta : $log->code_power_delta }} |
@@ -252,7 +253,8 @@
             if (data.latest_log) {
                 logContainer.innerHTML += `
         <div class="mb-2 border-bottom border-secondary pb-1">
-            <span class="text-warning">[Week ${data.latest_log.week_number}] ${data.latest_log.event_title}</span>
+            <span class="text-warning fw-bold">commit ${data.latest_log.commit_hash}</span>
+            <div class="text-warning">[Week ${data.latest_log.week_number-1}] ${data.latest_log.event_title}</div>
             <div class="text-light small ms-2">> 選擇：${data.latest_log.chosen_option}</div>
             <div class="text-success small ms-2">
                 Code: ${data.latest_log.code_power_delta >= 0 ? '+' + data.latest_log.code_power_delta : data.latest_log.code_power_delta} | 

@@ -97,7 +97,7 @@
             <div class="terminal-archive p-3 mb-4">
                 <div class="text-muted mb-2">$ git log --oneline --graph --all</div>
                 @if(isset($logs) && count($logs) > 0)
-                @foreach($logs as$log)
+                @foreach($logs as $log)
                 <div class="mb-2 border-bottom border-dark pb-1">
                     <span class="text-warning">* {{ $log->commit_hash }}</span>
                     <span class="text-success ms-2">{{ $log->action_summary }}</span>
