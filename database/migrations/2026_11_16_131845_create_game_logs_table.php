@@ -14,7 +14,9 @@ return new class extends Migration
         // 新增這張表用來對應 P2 右側的「Git Commit / 每日筆記記錄」
         Schema::create('game_logs', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('player_id')->constrained('players')->onDelete('cascade')->comment('關聯玩家 ID');
+            // 改成player_code 且不做外鍵關聯, 避免result找不到資料
+            // $table->foreignId('player_id')->constrained('players')->onDelete('cascade')->comment('關聯玩家 ID');
+            $table->string('player_code')->comment('關聯玩家 ID');
             $table->tinyInteger('week_number')->comment('發生時的週數');
             $table->string('commit_hash', 10)->nullable()->comment('Git 提交雜湊碼');
             $table->string('event_title')->comment('當時遭遇的事件標題');
