@@ -187,8 +187,8 @@ class GameController extends Controller
             'liver_delta' => $option->liver_change,
         ]);
 
-        // 套用數值變化（一般事件數值已調整為減半規模）
-        $player->code_power = max(0, min(100, $player->code_power + $option->code_power_change));
+        // 套用數值變化
+        $player->code_power = max(0, $player->code_power + $option->code_power_change);
         $player->san_value = max(0, min(100, $player->san_value + $option->san_change));
         $player->liver_health = max(0, min(100, $player->liver_health + $option->liver_change));
         $player->attendance_hours += abs($option->attendance_delta ?? 0);
@@ -403,11 +403,14 @@ class GameController extends Controller
 
     public function codex()
     {
-        // 1. 生存排行榜資料 (前 10 名)
+        // 1. 生存排行榜資料 (前 20 名)
         $topPlayers = GameRecord::with('ending')
-            ->orderByDesc('final_week')
-            ->orderByDesc('final_code_power')
-            ->limit(10)
+            ->orderBy('final_code_power', 'desc')  // 第 1 優先：程式力最高
+            ->orderBy('final_liver_health', 'desc')       // 第 2 優先：同分時，肝比較健康的人贏
+            ->orderBy('final_san_value', 'desc')         // 第 3 優先：再同分，精神比較穩定的人贏
+            ->orderby('attendance_hours', 'asc')   // 第 4 優先: 再同分，請假時數越少的優先
+            ->orderBy('finished_at', 'asc')        // 第 5 優先：全同分時，越早破關達成的人贏
+            ->take(20)
             ->get();
 
         // 2. 圖鑑與結局統計資料

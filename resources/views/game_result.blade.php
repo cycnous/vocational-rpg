@@ -98,9 +98,15 @@
                 <div class="text-muted mb-2">$ git log --oneline --graph --all</div>
                 @if(isset($logs) && count($logs) > 0)
                 @foreach($logs as $log)
-                <div class="mb-2 border-bottom border-dark pb-1">
-                    <span class="text-warning">* {{ $log->commit_hash }}</span>
-                    <span class="text-success ms-2">{{ $log->action_summary }}</span>
+                <div class="mb-2 border-bottom border-secondary pb-1">
+                    <span class="text-warning fw-bold">commit {{ $log->commit_hash }}</span>
+                    <div class="text-warning">[Week {{ $log->week_number }} - {{ $log->part_number }}] {{ $log->event_title }}</div>
+                    <div class="text-light small ms-2">> 選擇：{{ $log->chosen_option }}</div>
+                    <div class="text-success small ms-2">
+                        Code: {{ $log->code_power_delta >= 0 ? '+'.$log->code_power_delta : $log->code_power_delta }} |
+                        San: {{ $log->san_delta >= 0 ? '+'.$log->san_delta : $log->san_delta }} |
+                        Liver: {{ $log->liver_delta >= 0 ? '+'.$log->liver_delta : $log->liver_delta }}
+                    </div>
                 </div>
                 @endforeach
                 @else

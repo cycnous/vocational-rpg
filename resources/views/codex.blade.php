@@ -88,6 +88,9 @@
         <!-- 1. 生存排行榜面板 -->
         <div class="tab-pane fade show active" id="ranking-pane" role="tabpanel">
             <div class="cyber-panel overflow-hidden shadow">
+                <div class="px-3 py-2 bg-dark border-bottom border-secondary d-flex justify-content-between align-items-center small text-secondary font-monospace">
+                    <span><i class="fa-solid fa-sort-amount-down text-info me-1"></i> 排序規則：程式力 > 剩餘肝指數 > 剩餘 San 值 > 達成先後</span>
+                </div>
                 <div class="table-responsive">
                     <table class="table table-cyber table-hover mb-0 align-middle text-center font-monospace">
                         <thead style="background-color: #0d1117;">
@@ -97,6 +100,8 @@
                                 <th>CLASS</th>
                                 <th>SPRINTS</th>
                                 <th>CODE POWER</th>
+                                <!-- 💡 新增：顯示同分判定的關鍵指標（肝指數與 San 值） -->
+                                <th>HEALTH (LIVER / SAN)</th>
                                 <th>RELEASE TAG</th>
                                 <th>COMMITTED AT</th>
                             </tr>
@@ -120,13 +125,19 @@
                                 </td>
                                 <td><span class="badge bg-dark border border-secondary text-info">{{ $player->background_class }}</span></td>
                                 <td>Week {{ $player->final_week }}</td>
-                                <td><span class="text-success fw-bold">{{ $player->final_code_power }}</span></td>
+                                <td><span class="text-success fw-bold fs-6">{{ $player->final_code_power }}</span></td>
+                                <!-- 💡 顯示結算時的肝與理智，讓同分勝負一目了然 -->
+                                <td class="small">
+                                    <span class="text-warning" title="剩餘肝指數"><i class="fa-solid fa-heart-pulse me-1"></i>{{ $player->final_liver ?? '-' }}</span>
+                                    <span class="text-secondary mx-1">/</span>
+                                    <span class="text-info" title="剩餘精神值"><i class="fa-solid fa-brain me-1"></i>{{ $player->final_san ?? '-' }}</span>
+                                </td>
                                 <td><span class="badge bg-primary">{{ $player->ending->title ?? '未知結局' }}</span></td>
                                 <td class="text-secondary small">{{ $player->finished_at ? $player->finished_at->format('m/d H:i') : '-' }}</td>
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="7" class="text-secondary py-4">目前還沒有人留下 Commit 紀錄，快去挑戰吧！</td>
+                                <td colspan="8" class="text-secondary py-4">目前還沒有人留下 Commit 紀錄，快去挑戰吧！</td>
                             </tr>
                             @endforelse
                         </tbody>
@@ -170,7 +181,11 @@
                 @endforeach
             </div>
 
-            <h5 class="fw-bold text-light mb-3"><i class="fa-solid fa-bug text-danger me-2"></i>突發事件與應對策略一覽</h5>
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h5 class="fw-bold text-light mb-0"><i class="fa-solid fa-bug text-danger me-2"></i>突發事件與應對策略一覽</h5>
+                <span class="text-secondary small font-monospace"><i class="fa-solid fa-eye-slash me-1"></i> 為保留探索樂趣，詳細數值變動已加密隱藏</span>
+            </div>
+
             <div class="accordion mb-5" id="eventAccordion">
                 @foreach($events as $index => $event)
                 <div class="accordion-item">
@@ -188,11 +203,18 @@
                                 @foreach($event->options as $option)
                                 <div class="list-group-item bg-transparent text-light border-secondary d-flex justify-content-between align-items-center flex-wrap gap-2">
                                     <span><i class="fa-solid fa-terminal text-success me-2"></i> {{ $option->content }}</span>
-                                    <span class="badge bg-dark border border-secondary text-secondary">
-                                        Code: {{ $option->code_power_change >= 0 ? '+' : '' }}{{ $option->code_power_change }} |
-                                        San: {{ $option->san_change >= 0 ? '+' : '' }}{{ $option->san_change }} |
-                                        Liver: {{ $option->liver_change >= 0 ? '+' : '' }}{{ $option->liver_change }}
-                                    </span>
+
+                                    <!-- 💡 移除精準數字，改用模糊的傾向標籤，維持神秘感 -->
+                                    <div class="d-flex gap-1">
+                                        @if($option->code_power_change > 0)
+                                        <span class="badge bg-dark border border-success text-success">技術提升</span>
+                                        @endif
+                                        @if($option->san_change < 0 || $option->liver_change < 0)
+                                                <span class="badge bg-dark border border-danger text-danger">消耗身心</span>
+                                                @elseif($option->san_change > 0 || $option->liver_change > 0)
+                                                <span class="badge bg-dark border border-info text-info">狀態恢復</span>
+                                                @endif
+                                    </div>
                                 </div>
                                 @endforeach
                             </div>
