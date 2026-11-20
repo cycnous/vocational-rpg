@@ -102,7 +102,15 @@
                         <div>💻 Code: <span class="stat-wrapper"><span id="stat-code" class="text-success fw-bold">{{ $player->code_power }}</span></span></div>
                         <div>🧠 San: <span class="stat-wrapper"><span id="stat-san" class="text-info fw-bold">{{ $player->san_value }}</span></span></div>
                         <div>🍺 Liver: <span class="stat-wrapper"><span id="stat-liver" class="text-danger fw-bold">{{ $player->liver_health }}</span></span></div>
+                        <div>📆 Attendance: <span class="stat-wrapper"><span id="stat-attend" class="text-danger fw-bold">{{ $player->attendance_hours }}</span></span></div>
                     </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <!-- 隨時可點擊的常駐請假按鈕 -->
+                    <button id="leave-btn" class="btn btn-sm btn-outline-warning font-monospace" onclick="takeLeave()" title="消耗 4 小時出勤額度換取 San+10, Liver+8 (Part 1請假後進入Part 2，Part 2請假後進入下週)">
+                        <i class="fa-solid fa-bed"></i> 請半天假 (請假時數 +4hr)
+                    </button>
                 </div>
 
                 <h4 class="fw-bold text-light mb-3" id="event-title">{{ $currentEvent->title ?? '載入中...' }}</h4>
@@ -131,7 +139,7 @@
                 @foreach($player->logs as $log)
                 <div class="mb-2 border-bottom border-secondary pb-1">
                     <span class="text-warning fw-bold">commit {{ $log->commit_hash }}</span>
-                    <div class="text-warning">[Week {{ $log->week_number }}] {{ $log->event_title }}</div>
+                    <div class="text-warning">[Week {{ $log->week_number }} - {{ $log->part_number }}] {{ $log->event_title }}</div>
                     <div class="text-light small ms-2">> 選擇：{{ $log->chosen_option }}</div>
                     <div class="text-success small ms-2">
                         Code: {{ $log->code_power_delta >= 0 ? '+'.$log->code_power_delta : $log->code_power_delta }} |
@@ -184,7 +192,15 @@
                 alert('無法載入事件：' + (data.message || '未知錯誤'));
                 return;
             }
-            document.getElementById('week-badge').innerText = `第 ${data.week} 週`;
+
+            const partText = data.part === 1 ? '前半場 (Part 1)' : '後半場 (Part 2)';
+            document.getElementById('week-badge').innerText = `第 ${data.week} 週 · ${partText}`;
+
+            // 按鈕永遠保持啟用，Part 1 或 Part 2 皆可隨時請假
+            const leaveBtn = document.getElementById('leave-btn');
+            leaveBtn.disabled = false;
+            leaveBtn.classList.remove('opacity-50');
+
             const event = data.event;
             if (event) {
                 document.getElementById('event-title').innerText = event.title;
@@ -254,7 +270,7 @@
                 logContainer.innerHTML += `
         <div class="mb-2 border-bottom border-secondary pb-1">
             <span class="text-warning fw-bold">commit ${data.latest_log.commit_hash}</span>
-            <div class="text-warning">[Week ${data.latest_log.week_number-1}] ${data.latest_log.event_title}</div>
+            <div class="text-warning">[Week ${data.latest_log.week_number} - ${data.latest_log.part_number}] ${data.latest_log.event_title}</div>
             <div class="text-light small ms-2">> 選擇：${data.latest_log.chosen_option}</div>
             <div class="text-success small ms-2">
                 Code: ${data.latest_log.code_power_delta >= 0 ? '+' + data.latest_log.code_power_delta : data.latest_log.code_power_delta} | 
@@ -298,6 +314,7 @@
         updateStatWithFlash('stat-code', newPlayer.code_power);
         updateStatWithFlash('stat-san', newPlayer.san_value);
         updateStatWithFlash('stat-liver', newPlayer.liver_health);
+        updateStatWithFlash('stat-attend', newPlayer.attendance_hours);
         document.getElementById('week-badge').innerText = `第 ${newPlayer.current_week} 週`;
     }
 
@@ -323,6 +340,82 @@
                     badge.remove();
                 }, 800);
             }
+        }
+    }
+
+    async function takeLeave() {
+        const result = await Swal.fire({
+            title: '確定要申請半天假嗎？',
+            text: '這將會消耗本週的事件機會，累積 +4 小時出勤異常，但能稍微恢復 San 值與肝指數！',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: '確定請假',
+            cancelButtonText: '再撐一下'
+        });
+
+        // 如果使用者點了取消或關閉視窗，就直接中斷
+        if (!result.isConfirmed) {
+            return;
+        }
+
+        const optionsBox = document.getElementById('options-container');
+        optionsBox.innerHTML = '<p class="text-secondary text-center py-2"><i class="fa-solid fa-spinner fa-spin text-warning"></i> 正在向班導登記請假並更新打卡紀錄...</p>';
+
+        try {
+            const response = await fetch('/api/game/leave', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                },
+                body: JSON.stringify({
+                    player_code: playerCode
+                })
+            });
+
+            const data = await response.json();
+            if (!data.success) {
+                Swal.fire({
+                    icon: 'error',
+                    title: '無法請假',
+                    text: data.message || '目前無法申請半天假！',
+                    confirmButtonText: '我知道了'
+                });
+                loadCurrentEvent();
+                return;
+            }
+
+            if (data.game_over) {
+                window.location.href = `/game/result/${data.record.player_code}`;
+                return;
+            }
+
+            // 寫入 Git Log 終端機
+            const logContainer = document.getElementById('git-log-container');
+            if (data.latest_log) {
+                logContainer.innerHTML += `
+                    <div class="mb-2 border-bottom border-secondary pb-1">
+                        <span class="text-warning fw-bold">commit ${data.latest_log.commit_hash}</span>
+                        <div class="text-warning">[Week ${data.latest_log.week_number} - ${data.latest_log.part_number}] ${data.latest_log.event_title}</div>
+                        <div class="text-light small ms-2">> 選擇：${data.latest_log.chosen_option}</div>
+                        <div class="text-success small ms-2">
+                            Code: +0 | San: +${data.latest_log.san_delta} | Liver: +${data.latest_log.liver_delta} (時數 +4hr)
+                        </div>
+                    </div>
+                `;
+                logContainer.scrollTop = logContainer.scrollHeight;
+            }
+
+            updateStatusBarWithAnimation(data.player);
+            loadCurrentEvent();
+
+        } catch (error) {
+            console.error('請假送出失敗：', error);
+            alert('伺服器連線發生錯誤');
+            loadCurrentEvent();
         }
     }
 </script>

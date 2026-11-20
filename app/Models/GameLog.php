@@ -11,8 +11,9 @@ class GameLog extends Model
 
     // 對應你最新的 game_logs 欄位
     protected $fillable = [
-        'player_id',
+        'player_code',
         'week_number',
+        'part_number',
         'commit_hash',
         'event_title',
         'chosen_option',
@@ -27,6 +28,6 @@ class GameLog extends Model
      */
     public function player()
     {
-        return $this->belongsTo(Player::class);
+        return $this->belongsTo(Player::class, 'player_code', 'player_code');
     }
 }

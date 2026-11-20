@@ -11,6 +11,7 @@ class Player extends Model
         'player_name',
         'background_class',
         'current_week',
+        'current_part',
         'phase',
         'code_power',
         'san_value',
@@ -56,6 +57,6 @@ class Player extends Model
     // 關聯設定：一個玩家擁有多筆遊戲日誌
     public function logs()
     {
-        return $this->hasMany(GameLog::class);
+        return $this->hasMany(GameLog::class, 'player_code', 'player_code');
     }
 }

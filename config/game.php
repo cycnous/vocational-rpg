@@ -8,7 +8,7 @@ return [
             'code_power' => 35,
             'san_value' => 100,
             'liver_health' => 90,
-            'attendance_hours' => 40,
+            'attendance_hours' => 0,
         ],
         'beginner' => [
             'name' => '【轉職初心勇者】',
@@ -16,7 +16,7 @@ return [
             'code_power' => 40,
             'san_value' => 70,
             'liver_health' => 100,
-            'attendance_hours' => 40,
+            'attendance_hours' => 0,
         ],
         'survivor' => [
             'name' => '【輪班星人倖存者】',
@@ -24,7 +24,7 @@ return [
             'code_power' => 45,
             'san_value' => 85,
             'liver_health' => 85,
-            'attendance_hours' => 40,
+            'attendance_hours' => 0,
         ],
         'veteran' => [
             'name' => '【滿級重練大佬】',
@@ -32,7 +32,7 @@ return [
             'code_power' => 65,
             'san_value' => 90,
             'liver_health' => 80,
-            'attendance_hours' => 40,
+            'attendance_hours' => 0,
         ],
     ],
 ];

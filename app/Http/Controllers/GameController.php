@@ -68,48 +68,61 @@ class GameController extends Controller
     }
 
     /**
-     * 2. 取得當前週數的事件（支援主線鎖定、三階段隨機池與身分專屬選項過濾）
+     * 2. 取得當前週數與 Part 的事件（支援一週雙事件、主線鎖定與身分過濾）[cite: 2]
      */
     public function getCurrentEvent(Request $request, $player_code)
     {
         $player = Player::where('player_code', $player_code)->firstOrFail();
         $currentWeek = $player->current_week;
+        $currentPart = $player->current_part ?? 1; // 預設防呆為 Part 1
 
         $event = null;
-        // 1. 如果玩家已經有當週鎖定的事件，直接抓出來，避免 F5 重抽
+        // 1. 如果玩家已經有當週當 Part 鎖定的事件，直接抓出來，避免 F5 重抽[cite: 2]
         if ($player->current_event_id) {
             $event = Event::with('options')->find($player->current_event_id);
         }
 
-        // 2. 如果沒有，才進行主線或隨機池抽選
+        // 2. 如果沒有，才進行主線、救援、隱藏招募或隨機池抽選
         if (!$event) {
-            $event = Event::where('event_type', 'main')
-                ->where('trigger_week', $currentWeek)
-                ->with('options')
-                ->first();
+            // Part 2 的特殊規則：固定主線檢查 (第 1、6、12 週)
+            // if ($currentPart === 2 && in_array($currentWeek, [1, 6, 12], true)) {
+            if (($currentPart === 1 && in_array($currentWeek, [1], true)) || ($currentPart === 2 && in_array($currentWeek, [6, 12], true))) {
+                $event = Event::where('event_type', 'main')
+                    ->where('trigger_week', $currentWeek)
+                    ->with('options')
+                    ->first();
+            }
 
+            // 若非主線或為 Part 1，則進行一般隨機池 / 救援 / 隱藏招募抽選
             if (!$event) {
                 $triggered = json_decode($player->triggered_events ?? '[]', true);
-                $phase = 'early';
-                if ($currentWeek >= 5 && $currentWeek <= 9) {
-                    $phase = 'midterm';
-                } elseif ($currentWeek >= 10) {
-                    $phase = 'late';
+                $phase = match (true) {
+                    $currentWeek <= 4 => 'early',
+                    $currentWeek <= 9 => 'midterm',
+                    default           => 'late',
+                };
+
+                // Part 1 額外救援檢查：若理智或健康小於 30 且還有救援次數
+                if ($currentPart === 1 && $currentWeek <= 11 && ($player->san_value < 30 || $player->liver_health < 30) && ($player->rescue_chances ?? 2) > 0) {
+                    $event = Event::where('event_type', 'rescue')->with('options')->first();
                 }
 
-                $event = Event::where('event_type', 'random')
-                    ->where('phase', $phase)
-                    ->whereNotIn('id', $triggered)
-                    ->with('options')
-                    ->inRandomOrder()
-                    ->first();
-
+                // 若無救援，抽一般隨機事件
                 if (!$event) {
                     $event = Event::where('event_type', 'random')
                         ->where('phase', $phase)
+                        ->whereNotIn('id', $triggered)
                         ->with('options')
                         ->inRandomOrder()
                         ->first();
+
+                    if (!$event) {
+                        $event = Event::where('event_type', 'random')
+                            ->where('phase', $phase)
+                            ->with('options')
+                            ->inRandomOrder()
+                            ->first();
+                    }
                 }
             }
 
@@ -120,7 +133,7 @@ class GameController extends Controller
             }
         }
 
-        // 身分專屬選項過濾
+        // 身分專屬選項過濾[cite: 2]
         if ($event && $event->options) {
             $filteredOptions = $event->options->filter(function ($option) use ($player) {
                 return is_null($option->required_class) || $option->required_class === $player->background_class;
@@ -131,13 +144,14 @@ class GameController extends Controller
         return response()->json([
             'success' => true,
             'week' => $currentWeek,
+            'part' => $currentPart,
             'event' => $event,
             'player' => $player
         ]);
     }
 
     /**
-     * 3. 玩家做出選擇
+     * 3. 玩家做出選擇（支援 Part 1 / Part 2 推進機制）
      */
     public function makeChoice(Request $request)
     {
@@ -145,22 +159,25 @@ class GameController extends Controller
         $optionId = $request->input('option_id');
 
         $player = Player::where('player_code', $playerCode)->firstOrFail();
-        // 確保把關聯的 event 一起載入，以便取得 event_id 與 title
         $option = EventOption::with('event')->findOrFail($optionId);
 
-        // 1. 【新增】將當前事件 ID 記錄到已觸發事件中（避免隨機事件重複抽到）
         $triggered = json_decode($player->triggered_events ?? '[]', true);
         if ($option->event_id && !in_array($option->event_id, $triggered)) {
             $triggered[] = $option->event_id;
             $player->triggered_events = json_encode($triggered);
         }
 
-        // 2. 建立 Git 紀錄 (game_logs)
-        $commitHash = Str::lower(Str::random(6)); // 產生隨機 6 碼如 f4c2e1
+        $commitHash = Str::lower(Str::random(6));
 
+        // 在數值與階段被推進之前，先記下玩家「當下」所在的週數與 Part！
+        $currentLogWeek = $player->current_week;
+        $currentLogPart = $player->current_part ?? 1;
+
+        // 建立 Git 紀錄 (game_logs)[cite: 2]
         GameLog::create([
-            'player_id' => $player->id,
+            'player_code' => $player->player_code,
             'week_number' => $player->current_week,
+            'part_number' => $player->current_part,
             'commit_hash' => $commitHash,
             'event_title' => $option->event->title ?? '日常衝刺事件',
             'chosen_option' => $option->content,
@@ -170,40 +187,41 @@ class GameController extends Controller
             'liver_delta' => $option->liver_change,
         ]);
 
-        // 3. 套用數值變化 (理智與肝限制 0~100)
-        $player->code_power += $option->code_power_change;
+        // 套用數值變化（一般事件數值已調整為減半規模）
+        $player->code_power = max(0, min(100, $player->code_power + $option->code_power_change));
         $player->san_value = max(0, min(100, $player->san_value + $option->san_change));
         $player->liver_health = max(0, min(100, $player->liver_health + $option->liver_change));
         $player->attendance_hours += abs($option->attendance_delta ?? 0);
 
         $endingId = null;
 
-        // 4. 優先判斷中途淘汰條件 (Bad Endings)
+        // 優先判斷中途淘汰條件 (Bad Endings，出勤紅線改為 24-30 小時，此處設為 24 觸發)
         if ($player->liver_health <= 0) {
-            $endingId = 5; // 5: bad_liver
+            $endingId = 5;
         } elseif ($player->san_value <= 0) {
-            $endingId = 6; // 6: bad_san
-        } elseif ($player->attendance_hours > 48) {
-            $endingId = 7; // 7: bad_attendance
+            $endingId = 6;
+        } elseif ($player->attendance_hours >= 24) {
+            $endingId = 7; // 因請假過多被主任請喝咖啡
         } else {
-            // 5. 推進週數
-            $player->current_week += 1;
-            $player->current_event_id = null;
+            // 一週雙事件推進邏輯：Part 1 -> Part 2 -> 下一週 Part 1
+            if ($player->current_part === 1) {
+                $player->current_part = 2;
+                $player->current_event_id = null;
+            } else {
+                $player->current_part = 1;
+                $player->current_week += 1;
+                $player->current_event_id = null;
 
-            // 6. 判斷第 12 週結訓結局 (True / Normal Endings)
-            if ($player->current_week > 12) {
-                if ($player->code_power >= 80) {
-                    $endingId = 2; // 2: 頂尖全端工程師
-                } else {
-                    $endingId = 3; // 3: 平安結訓的轉職新星
+                // 判斷第 12 週結訓結局
+                if ($player->current_week > 12) {
+                    $endingId = ($player->code_power >= 80) ? 2 : 3;
                 }
             }
         }
 
-        // 7. 若觸發任何結局，執行歸檔並刪除現行玩家
+        // 若觸發結局，執行歸檔[cite: 2]
         if ($endingId !== null) {
             $ending = Ending::find($endingId);
-
             $record = GameRecord::create([
                 'player_code' => $player->player_code,
                 'player_name' => $player->player_name,
@@ -231,7 +249,6 @@ class GameController extends Controller
             ]);
         }
 
-        // 尚未結束，儲存玩家狀態（包含更新後的週數與 triggered_events）
         $player->save();
 
         return response()->json([
@@ -241,12 +258,145 @@ class GameController extends Controller
             'player' => $player,
             'latest_log' => [
                 'commit_hash' => $commitHash,
-                'week_number' => $player->current_week,
+                // 這裡必須使用剛剛先保留下來的「當下週數與 Part」，才不會抓到被推進後的狀態！
+                'week_number' => $currentLogWeek,
+                'part_number' => $currentLogPart,
                 'event_title' => $option->event->title ?? '日常衝刺事件',
                 'chosen_option' => $option->content,
                 'code_power_delta' => $option->code_power_change,
                 'san_delta' => $option->san_change,
                 'liver_delta' => $option->liver_change,
+            ]
+        ]);
+    }
+
+    /**
+     * 4. 【已更新】常駐請半天假 API (Part 1 請假則進 Part 2；Part 2 請假則進入下一週 Part 1)
+     */
+    public function takeHalfDayLeave(Request $request)
+    {
+        $playerCode = $request->input('player_code');
+        $player = Player::where('player_code', $playerCode)->firstOrFail();
+
+        // 檢查是否為關鍵主線週
+        $isMainWeek = ($player->current_week === 1 && $player->current_part === 1) ||
+            (in_array($player->current_week, [6, 12], true) && $player->current_part === 2);
+
+        if ($isMainWeek) {
+            return response()->json([
+                'success' => false,
+                'message' => '這週是關鍵的主線評量/開訓時刻，班導盯得很緊，無法申請半天假！'
+            ], 422);
+        }
+
+        $commitHash = Str::lower(Str::random(6));
+        $currentWeek = $player->current_week;
+        $currentPart = $player->current_part;
+
+        // 套用請假數值：San +10, Liver +8, Code +0, 時數 +4hr
+        $player->san_value = min(100, $player->san_value + 10);
+        $player->liver_health = min(100, $player->liver_health + 8);
+        $player->attendance_hours += 4;
+
+        GameLog::create([
+            'player_code' => $player->player_code,
+            'week_number' => $currentWeek,
+            'part_number' => $currentPart,
+            'commit_hash' => $commitHash,
+            'event_title' => '申請半天假',
+            'chosen_option' => "💤 於 W{$currentWeek}-P{$currentPart} 申請半天假調整狀態",
+            'result_feedback' => '請假半天好好休息，理智與體力稍微回血，但累積了 4 小時出勤異常。',
+            'code_power_delta' => 0,
+            'san_delta' => 10,
+            'liver_delta' => 8,
+        ]);
+
+        // 檢查退訓紅線 (>= 24 小時)
+        if ($player->attendance_hours >= 24) {
+            $endingId = 7; // 因請假過多被主任請喝咖啡
+            $ending = Ending::find($endingId);
+            $record = GameRecord::create([
+                'player_code' => $player->player_code,
+                'player_name' => $player->player_name,
+                'background_class' => $player->background_class,
+                'final_week' => $currentWeek,
+                'final_code_power' => $player->code_power,
+                'final_san_value' => $player->san_value,
+                'final_liver_health' => $player->liver_health,
+                'attendance_hours' => $player->attendance_hours,
+                'ending_id' => $endingId,
+                'finished_at' => now(),
+            ]);
+            $player->delete();
+
+            return response()->json([
+                'success' => true,
+                'game_over' => true,
+                'record' => $record,
+                'ending' => [
+                    'id' => $endingId,
+                    'title' => $ending ? $ending->title : '被主任請喝咖啡',
+                    'description' => $ending ? $ending->description : '請假超過時數限制，遭到退訓！',
+                ]
+            ]);
+        }
+
+        // 💡 核心邏輯：如果是 Part 1 請假，推進到 Part 2；如果是 Part 2 請假，進入下一週 Part 1
+        if ($currentPart === 1) {
+            $player->current_part = 2;
+            $player->current_event_id = null;
+        } else {
+            $player->current_week += 1;
+            $player->current_part = 1;
+            $player->current_event_id = null;
+
+            // 檢查是否超過 12 週結訓
+            if ($player->current_week > 12) {
+                $endingId = ($player->code_power >= 80) ? 2 : 3;
+                $ending = Ending::find($endingId);
+                $record = GameRecord::create([
+                    'player_code' => $player->player_code,
+                    'player_name' => $player->player_name,
+                    'background_class' => $player->background_class,
+                    'final_week' => 12,
+                    'final_code_power' => $player->code_power,
+                    'final_san_value' => $player->san_value,
+                    'final_liver_health' => $player->liver_health,
+                    'attendance_hours' => $player->attendance_hours,
+                    'ending_id' => $endingId,
+                    'finished_at' => now(),
+                ]);
+                $player->delete();
+
+                return response()->json([
+                    'success' => true,
+                    'game_over' => true,
+                    'record' => $record,
+                    'ending' => [
+                        'id' => $endingId,
+                        'title' => $ending ? $ending->title : '結訓',
+                        'description' => $ending ? $ending->description : '恭喜完成職訓！',
+                    ]
+                ]);
+            }
+        }
+
+        $player->save();
+
+        return response()->json([
+            'success' => true,
+            'game_over' => false,
+            'result_text' => $currentPart === 1 ? '請假半天成功！下午準時回教室報到繼續 Part 2。' : '請假半天成功！提早收工回家，進入下一週。',
+            'player' => $player,
+            'latest_log' => [
+                'commit_hash' => $commitHash,
+                'week_number' => $currentWeek,
+                'part_number' => $currentPart,
+                'event_title' => '申請半天假',
+                'chosen_option' => '💤 申請半天假',
+                'code_power_delta' => 0,
+                'san_delta' => 10,
+                'liver_delta' => 8,
             ]
         ]);
     }

@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('player_name', 50)->comment('玩家學員暱稱');
             $table->string('background_class', 30)->comment('選擇的身分代碼');                          // (laid_off, fresh_grad, survivor, veteran)
             $table->tinyInteger('current_week')->default(1)->comment('目前進行到第幾週');               // (1-12)
+            $table->tinyInteger('current_part')->default(1)->comment('目前進行到第幾part');               // (1/2)
             $table->integer('code_power')->default(50)->comment('程式力數值');
             $table->integer('san_value')->default(100)->comment('理智值數值');
             $table->integer('liver_health')->default(100)->comment('肝指數數值');

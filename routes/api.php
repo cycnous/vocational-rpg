@@ -23,3 +23,4 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 Route::post('/game/start', [GameController::class, 'start']);
 Route::get('/game/event/{player_code}', [GameController::class, 'getCurrentEvent']);
 Route::post('/game/choice', [GameController::class, 'makeChoice']);
+Route::post('/game/leave', [GameController::class, 'takeHalfDayLeave']);
