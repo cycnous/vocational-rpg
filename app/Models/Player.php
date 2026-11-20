@@ -39,9 +39,16 @@ class Player extends Model
         $pool = '23456789abcdefghjkmnpqrstuvwxyz';
 
         do {
-            $code = substr(str_shuffle(str_repeat($pool, $length)), 0, $length);
-            // 因為寫在 Player 類別裡面，直接用 self::where 檢查自己這張表即可
-        } while (self::where('player_code', $code)->exists());
+            // 產生隨機碼
+            $code = '';
+            for ($i = 0; $i < $length; $i++) {
+                $code .= $pool[random_int(0, strlen($pool) - 1)];
+            }
+
+            // 雙重防撞檢查：同時確認 players 表與 game_records 歷史表都沒有這個代號
+            $existsInPlayers = self::where('player_code', $code)->exists();
+            $existsInRecords = GameRecord::where('player_code', $code)->exists();
+        } while ($existsInPlayers || $existsInRecords);
 
         return $code;
     }
