@@ -193,7 +193,7 @@ class GameController extends Controller
         $player->liver_health = max(0, min(100, $player->liver_health + $option->liver_change));
         $player->attendance_hours += abs($option->attendance_delta ?? 0);
 
-// 1. 跑完這回合的事件或數值變動後，先透過資料驅動引擎檢查「是否觸發了任何結局」
+        // 1. 跑完這回合的事件或數值變動後，先透過資料驅動引擎檢查「是否觸發了任何結局」
         $ending = $this->checkEnding($player);
 
         // 2. 如果 $ending 不是 null，代表符合了某個結局的條件（不管是壞結局、隱藏結局、還是第12週結訓結局）！
@@ -428,10 +428,10 @@ class GameController extends Controller
             $isMatched = true;
 
             // 1. 週數區間
-            if (isset($conditions['min_week']) && $player->week < $conditions['min_week']) {
+            if (isset($conditions['min_week']) && $player->current_week < $conditions['min_week']) {
                 $isMatched = false;
             }
-            if (isset($conditions['max_week']) && $player->week > $conditions['max_week']) {
+            if (isset($conditions['max_week']) && $player->current_week > $conditions['max_week']) {
                 $isMatched = false;
             }
 
@@ -444,10 +444,10 @@ class GameController extends Controller
             }
 
             // 3. 理智值區間
-            if (isset($conditions['min_san']) && $player->sanity < $conditions['min_san']) {
+            if (isset($conditions['min_san']) && $player->san_value < $conditions['min_san']) {
                 $isMatched = false;
             }
-            if (isset($conditions['max_san']) && $player->sanity > $conditions['max_san']) {
+            if (isset($conditions['max_san']) && $player->san_value > $conditions['max_san']) {
                 $isMatched = false;
             }
 
@@ -456,11 +456,8 @@ class GameController extends Controller
                 $isMatched = false;
             }
 
-            // 5. 出勤 / 請假紅線判定（請依你 Player 資料表的實際欄位名稱微調，例如 attendance 或 leave_hours）
-            if (isset($conditions['max_attendance_score']) && $player->attendance > $conditions['max_attendance_score']) {
-                $isMatched = false;
-            }
-            if (isset($conditions['min_leave_hours']) && $player->leave_hours < $conditions['min_leave_hours']) {
+            // 5. 出勤 / 請假紅線判定
+            if (isset($conditions['max_attendance_score']) && $player->attendance_hours < $conditions['max_attendance_score']) {
                 $isMatched = false;
             }
 
@@ -470,7 +467,7 @@ class GameController extends Controller
             }
         }
 
-        // 保底機制：萬一都沒中，回傳一般結局
-        return Ending::where('record_code', 'normal')->first();
+        // 如果都沒有達成任何結局，必須回傳 null
+        return null;
     }
 }

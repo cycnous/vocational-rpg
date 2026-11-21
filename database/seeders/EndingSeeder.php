@@ -44,7 +44,7 @@ class EndingSeeder extends Seeder
                 'description' => '請假與遲到時數突破紅線，連期末發表會的門都沒摸到便遭退訓。',
                 'hint' => '注意請假與缺席時數，不要挑戰職訓局的考勤紅線。',
                 'conditions' => [
-                    'max_attendance_score' => 0, // 出勤/請假紅線觸發
+                    'max_attendance_score' => 24, // 出勤/請假紅線觸發
                 ],
             ],
 
