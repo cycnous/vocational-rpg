@@ -4,24 +4,34 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Ending extends Model
 {
     use HasFactory;
 
+    // 允許批量賦值的欄位（讓 Seeder 可以順利寫入資料）
     protected $fillable = [
-        'title',          // 結局名稱（例如：「全端之神降臨」）
-        'description',    // 結局劇情描述
-        'condition_type', // 觸發條件類型（例如 'week_12_success', 'liver_zero', 'san_zero'）
-        'is_good_ending', // 是否為好結局 (true/false)
+        'record_code',
+        'title',
+        'description',
+        'hint',
+        'conditions',
     ];
 
     /**
-     * 一個結局可能被多筆通關紀錄所達成
+     * 屬性型態轉換
+     * 只要設定 'conditions' => 'array'，
+     * 讀取 $ending->conditions 時就會自動變成 PHP 陣列，不需要手動 json_decode()！
      */
-    public function gameRecords(): HasMany
+    protected $casts = [
+        'conditions' => 'array',
+    ];
+
+    /**
+     * 反向關聯：取得達成此結局的所有遊戲紀錄（方便未來做結局達成率統計）
+     */
+    public function gameRecords()
     {
-        return $this->hasMany(GameRecord::class);
+        return $this->hasMany(GameRecord::class, 'ending_id');
     }
 }

@@ -193,35 +193,12 @@ class GameController extends Controller
         $player->liver_health = max(0, min(100, $player->liver_health + $option->liver_change));
         $player->attendance_hours += abs($option->attendance_delta ?? 0);
 
-        $endingId = null;
+// 1. 跑完這回合的事件或數值變動後，先透過資料驅動引擎檢查「是否觸發了任何結局」
+        $ending = $this->checkEnding($player);
 
-        // 優先判斷中途淘汰條件 (Bad Endings，出勤紅線改為 24-30 小時，此處設為 24 觸發)
-        if ($player->liver_health <= 0) {
-            $endingId = 5;
-        } elseif ($player->san_value <= 0) {
-            $endingId = 6;
-        } elseif ($player->attendance_hours >= 24) {
-            $endingId = 7; // 因請假過多被主任請喝咖啡
-        } else {
-            // 一週雙事件推進邏輯：Part 1 -> Part 2 -> 下一週 Part 1
-            if ($player->current_part === 1) {
-                $player->current_part = 2;
-                $player->current_event_id = null;
-            } else {
-                $player->current_part = 1;
-                $player->current_week += 1;
-                $player->current_event_id = null;
-
-                // 判斷第 12 週結訓結局
-                if ($player->current_week > 12) {
-                    $endingId = ($player->code_power >= 80) ? 2 : 3;
-                }
-            }
-        }
-
-        // 若觸發結局，執行歸檔[cite: 2]
-        if ($endingId !== null) {
-            $ending = Ending::find($endingId);
+        // 2. 如果 $ending 不是 null，代表符合了某個結局的條件（不管是壞結局、隱藏結局、還是第12週結訓結局）！
+        if ($ending !== null) {
+            // 建立歷史結算紀錄
             $record = GameRecord::create([
                 'player_code' => $player->player_code,
                 'player_name' => $player->player_name,
@@ -231,10 +208,11 @@ class GameController extends Controller
                 'final_san_value' => $player->san_value,
                 'final_liver_health' => $player->liver_health,
                 'attendance_hours' => $player->attendance_hours,
-                'ending_id' => $endingId,
+                'ending_id' => $ending->id,
                 'finished_at' => now(),
             ]);
 
+            // 遊戲結束，刪除主表玩家（防呆：避免重複遊玩或殘留資料）
             $player->delete();
 
             return response()->json([
@@ -242,13 +220,24 @@ class GameController extends Controller
                 'game_over' => true,
                 'record' => $record,
                 'ending' => [
-                    'id' => $endingId,
-                    'title' => $ending ? $ending->title : "結局 #{$endingId}",
-                    'description' => $ending ? $ending->description : '你的職訓局冒險畫下了句點。',
+                    'id' => $ending->id,
+                    'title' => $ending->title,
+                    'description' => $ending->description,
                 ]
             ]);
         }
 
+        // 3. 如果還「沒有」達成任何結局，就走原本的一週雙事件推進邏輯！
+        if ($player->current_part === 1) {
+            $player->current_part = 2;
+            $player->current_event_id = null;
+        } else {
+            $player->current_part = 1;
+            $player->current_week += 1;
+            $player->current_event_id = null;
+        }
+
+        // 儲存玩家在這一輪推進後的最新狀態
         $player->save();
 
         return response()->json([
@@ -427,5 +416,61 @@ class GameController extends Controller
 
         // 回傳同一個視圖
         return view('codex', compact('topPlayers', 'totalGames', 'endings', 'events'));
+    }
+
+    private function checkEnding($player)
+    {
+        // 依照 Seeder 順序取得所有結局（順序很重要！）
+        $endings = Ending::orderBy('id', 'asc')->get();
+
+        foreach ($endings as $ending) {
+            $conditions = $ending->conditions ?? [];
+            $isMatched = true;
+
+            // 1. 週數區間
+            if (isset($conditions['min_week']) && $player->week < $conditions['min_week']) {
+                $isMatched = false;
+            }
+            if (isset($conditions['max_week']) && $player->week > $conditions['max_week']) {
+                $isMatched = false;
+            }
+
+            // 2. 程式力區間
+            if (isset($conditions['min_code_power']) && $player->code_power < $conditions['min_code_power']) {
+                $isMatched = false;
+            }
+            if (isset($conditions['max_code_power']) && $player->code_power > $conditions['max_code_power']) {
+                $isMatched = false;
+            }
+
+            // 3. 理智值區間
+            if (isset($conditions['min_san']) && $player->sanity < $conditions['min_san']) {
+                $isMatched = false;
+            }
+            if (isset($conditions['max_san']) && $player->sanity > $conditions['max_san']) {
+                $isMatched = false;
+            }
+
+            // 4. 肝指數上限（爆肝判定：<= 0）
+            if (isset($conditions['max_liver']) && $player->liver_health > $conditions['max_liver']) {
+                $isMatched = false;
+            }
+
+            // 5. 出勤 / 請假紅線判定（請依你 Player 資料表的實際欄位名稱微調，例如 attendance 或 leave_hours）
+            if (isset($conditions['max_attendance_score']) && $player->attendance > $conditions['max_attendance_score']) {
+                $isMatched = false;
+            }
+            if (isset($conditions['min_leave_hours']) && $player->leave_hours < $conditions['min_leave_hours']) {
+                $isMatched = false;
+            }
+
+            // 只要全部通過，立刻回傳這個結局！
+            if ($isMatched) {
+                return $ending;
+            }
+        }
+
+        // 保底機制：萬一都沒中，回傳一般結局
+        return Ending::where('record_code', 'normal')->first();
     }
 }
