@@ -77,15 +77,14 @@ class GameController extends Controller
         $currentPart = $player->current_part ?? 1; // 預設防呆為 Part 1
 
         $event = null;
-        // 1. 如果玩家已經有當週當 Part 鎖定的事件，直接抓出來，避免 F5 重抽[cite: 2]
+        // 1. 如果玩家已經有當週當 Part 鎖定的事件，直接抓出來，避免 F5 重抽
         if ($player->current_event_id) {
             $event = Event::with('options')->find($player->current_event_id);
         }
 
         // 2. 如果沒有，才進行主線、救援、隱藏招募或隨機池抽選
         if (!$event) {
-            // Part 2 的特殊規則：固定主線檢查 (第 1、6、12 週)
-            // if ($currentPart === 2 && in_array($currentWeek, [1, 6, 12], true)) {
+            // Part 2 的特殊規則：固定主線檢查 (Part 1 第 1 週，Part 2 第 6、12 週)
             if (($currentPart === 1 && in_array($currentWeek, [1], true)) || ($currentPart === 2 && in_array($currentWeek, [6, 12], true))) {
                 $event = Event::where('event_type', 'main')
                     ->where('trigger_week', $currentWeek)
@@ -93,9 +92,11 @@ class GameController extends Controller
                     ->first();
             }
 
-            // 若非主線或為 Part 1，則進行一般隨機池 / 救援 / 隱藏招募抽選
+            // 若非主線，則進行救援、隱藏事件或一般隨機池抽選
             if (!$event) {
+                // 💡 統一在這裡解析一次已觸發過的事件紀錄
                 $triggered = json_decode($player->triggered_events ?? '[]', true);
+
                 $phase = match (true) {
                     $currentWeek <= 4 => 'early',
                     $currentWeek <= 9 => 'midterm',
@@ -107,7 +108,31 @@ class GameController extends Controller
                     $event = Event::where('event_type', 'rescue')->with('options')->first();
                 }
 
-                // 若無救援，抽一般隨機事件
+                // Part 2 的隱藏事件檢查（發生在第 8 ~ 11 週的中後期空檔）
+                if (!$event && $currentPart === 2 && $currentWeek >= 8 && $currentWeek <= 11) {
+                    $secretEnding = Ending::where('trigger_type', 'event')
+                        ->where('record_code', 'secret')
+                        ->first();
+
+                    if ($secretEnding) {
+                        $conditions = $secretEnding->conditions ?? [];
+
+                        // 動態檢查玩家數值是否達標
+                        $isQualified =
+                            $player->code_power >= ($conditions['min_code_power'] ?? 0) &&
+                            $player->san_value >= ($conditions['min_san'] ?? 0);
+
+                        $secretEventId = 4; // 隱藏事件在 events 表中的 ID
+
+                        if ($isQualified && !in_array($secretEventId, $triggered) && rand(1, 100) <= 35) {
+                            $event = Event::where('event_type', 'secret')
+                                ->with('options')
+                                ->first();
+                        }
+                    }
+                }
+
+                // 若以上皆無，抽一般隨機事件
                 if (!$event) {
                     $event = Event::where('event_type', 'random')
                         ->where('phase', $phase)
@@ -133,7 +158,7 @@ class GameController extends Controller
             }
         }
 
-        // 身分專屬選項過濾[cite: 2]
+        // 身分專屬選項過濾
         if ($event && $event->options) {
             $filteredOptions = $event->options->filter(function ($option) use ($player) {
                 return is_null($option->required_class) || $option->required_class === $player->background_class;
@@ -330,7 +355,7 @@ class GameController extends Controller
             ]);
         }
 
-        // 💡 核心邏輯：如果是 Part 1 請假，推進到 Part 2；如果是 Part 2 請假，進入下一週 Part 1
+        // 核心邏輯：如果是 Part 1 請假，推進到 Part 2；如果是 Part 2 請假，進入下一週 Part 1
         if ($currentPart === 1) {
             $player->current_part = 2;
             $player->current_event_id = null;
@@ -418,10 +443,15 @@ class GameController extends Controller
         return view('codex', compact('topPlayers', 'totalGames', 'endings', 'events'));
     }
 
+    /**
+     * 檢查是否達成自動判定型結局（排除事件觸發型隱藏結局）
+     */
     private function checkEnding($player)
     {
-        // 依照 Seeder 順序取得所有結局（順序很重要！）
-        $endings = Ending::orderBy('id', 'asc')->get();
+        // 💡 關鍵：只抓取 automatic 自動判定型的結局，隱藏事件型結局由事件選項主動觸發
+        $endings = Ending::where('trigger_type', 'automatic')
+            ->orderBy('id', 'asc')
+            ->get();
 
         foreach ($endings as $ending) {
             $conditions = $ending->conditions ?? [];
@@ -456,18 +486,18 @@ class GameController extends Controller
                 $isMatched = false;
             }
 
-            // 5. 出勤 / 請假紅線判定
+            // 5. 出勤紅線判定
             if (isset($conditions['max_attendance_score']) && $player->attendance_hours < $conditions['max_attendance_score']) {
                 $isMatched = false;
             }
 
-            // 只要全部通過，立刻回傳這個結局！
+            // 只要全部通過，回傳這個自動結局！
             if ($isMatched) {
                 return $ending;
             }
         }
 
-        // 如果都沒有達成任何結局，必須回傳 null
+        // 如果自動判定都沒有中，回傳 null 繼續遊戲推進
         return null;
     }
 }

@@ -16,6 +16,7 @@ class Ending extends Model
         'description',
         'hint',
         'conditions',
+        'trigger_type'
     ];
 
     /**
