@@ -100,8 +100,8 @@
                                 <th>CLASS</th>
                                 <th>SPRINTS</th>
                                 <th>CODE POWER</th>
-                                <!-- 💡 新增：顯示同分判定的關鍵指標（肝指數與 San 值） -->
                                 <th>HEALTH (LIVER / SAN)</th>
+                                <th>ATTENDANCE</th>
                                 <th>RELEASE TAG</th>
                                 <th>COMMITTED AT</th>
                             </tr>
@@ -126,12 +126,12 @@
                                 <td><span class="badge bg-dark border border-secondary text-info">{{ $player->background_class }}</span></td>
                                 <td>Week {{ $player->final_week }}</td>
                                 <td><span class="text-success fw-bold fs-6">{{ $player->final_code_power }}</span></td>
-                                <!-- 💡 顯示結算時的肝與理智，讓同分勝負一目了然 -->
                                 <td class="small">
-                                    <span class="text-warning" title="剩餘肝指數"><i class="fa-solid fa-heart-pulse me-1"></i>{{ $player->final_liver ?? '-' }}</span>
+                                    <span class="text-warning" title="剩餘肝指數"><i class="fa-solid fa-heart-pulse me-1"></i>{{ $player->final_liver_health ?? '-' }}</span>
                                     <span class="text-secondary mx-1">/</span>
-                                    <span class="text-info" title="剩餘精神值"><i class="fa-solid fa-brain me-1"></i>{{ $player->final_san ?? '-' }}</span>
+                                    <span class="text-info" title="剩餘精神值"><i class="fa-solid fa-brain me-1"></i>{{ $player->final_san_value ?? '-' }}</span>
                                 </td>
+                                <td><span class="text-danger fw-bold fs-6">{{ $player->attendance_hours }}</span></td>
                                 <td><span class="badge bg-primary">{{ $player->ending->title ?? '未知結局' }}</span></td>
                                 <td class="text-secondary small">{{ $player->finished_at ? $player->finished_at->format('m/d H:i') : '-' }}</td>
                             </tr>

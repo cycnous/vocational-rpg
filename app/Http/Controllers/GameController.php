@@ -220,10 +220,24 @@ class GameController extends Controller
         $player->liver_health = max(0, min(100, $player->liver_health + $option->liver_change));
         $player->attendance_hours += abs($option->attendance_delta ?? 0);
 
-        // 檢查這是不是隱藏招募事件（event_type === 'recruitment' 或 'secret'）
-        // 並且判斷玩家是不是選了「接受面試」的那個選項！
         $event = $option->event; // 透過關聯取得當前選項所屬的事件
 
+        // 💡 在這裡檢查：如果是救援事件，扣除救援次數！
+        // ==========================================
+        if ($event && $event->event_type === 'rescue') {
+            if ($player->rescue_chances > 0) {
+                $player->rescue_chances -= 1;
+                logger("玩家 {$player->player_code} 使用了一次救援，剩餘救援次數: {$player->rescue_chances}");
+            } else {
+                return response()->json([
+                    'success' => false,
+                    'message' => '你的救援次數已經用完啦！'
+                ], 422);
+            }
+        }
+
+        // 檢查這是不是隱藏招募事件（event_type === 'recruitment' 或 'secret'）
+        // 並且判斷玩家是不是選了「接受面試」的那個選項！
         if ($event && in_array($event->event_type, ['secret']) && str_contains($option->content, '接受提前招募')) {
 
             // 1. 撈出隱藏結局（record_code 為 'secret'）
