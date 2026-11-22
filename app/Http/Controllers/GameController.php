@@ -184,6 +184,8 @@ class GameController extends Controller
         $optionId = $request->input('option_id');
 
         $player = Player::where('player_code', $playerCode)->firstOrFail();
+        logger("【makeChoice 玩家當前狀態】", $player->toArray());
+
         $option = EventOption::with('event')->findOrFail($optionId);
 
         $triggered = json_decode($player->triggered_events ?? '[]', true);
@@ -305,6 +307,7 @@ class GameController extends Controller
 
         // 儲存玩家在這一輪推進後的最新狀態
         $player->save();
+        logger("【makeChoice 結算後的玩家最新狀態】", $player->toArray());
 
         return response()->json([
             'success' => true,
@@ -326,7 +329,7 @@ class GameController extends Controller
     }
 
     /**
-     * 4. 【已更新】常駐請半天假 API (Part 1 請假則進 Part 2；Part 2 請假則進入下一週 Part 1)
+     * 4. 常駐請半天假 API (Part 1 請假則進 Part 2；Part 2 請假則進入下一週 Part 1)
      */
     public function takeHalfDayLeave(Request $request)
     {
@@ -348,11 +351,25 @@ class GameController extends Controller
         $currentWeek = $player->current_week;
         $currentPart = $player->current_part;
 
-        // 套用請假數值：San +10, Liver +8, Code +0, 時數 +4hr
+        // 1. 套用請假數值：San +10, Liver +8, Code +0, 時數 +4hr
         $player->san_value = min(100, $player->san_value + 10);
         $player->liver_health = min(100, $player->liver_health + 8);
         $player->attendance_hours += 4;
 
+        // 2. 推進週數 / Part 邏輯
+        if ($currentPart === 1) {
+            $player->current_part = 2;
+            $player->current_event_id = null;
+        } else {
+            $player->current_week += 1;
+            $player->current_part = 1;
+            $player->current_event_id = null;
+        }
+
+        // 3. 先存檔更新後的狀態
+        $player->save();
+
+        // 4. 寫入 GameLog
         GameLog::create([
             'player_code' => $player->player_code,
             'week_number' => $currentWeek,
@@ -366,22 +383,23 @@ class GameController extends Controller
             'liver_delta' => 8,
         ]);
 
-        // 檢查退訓紅線 (>= 24 小時)
-        if ($player->attendance_hours >= 24) {
-            $endingId = 7; // 因請假過多被主任請喝咖啡
-            $ending = Ending::find($endingId);
+        // 呼叫共用的 checkEnding 檢查！
+        $ending = $this->checkEnding($player);
+        if ($ending) {
             $record = GameRecord::create([
                 'player_code' => $player->player_code,
                 'player_name' => $player->player_name,
                 'background_class' => $player->background_class,
-                'final_week' => $currentWeek,
+                'final_week' => $player->current_week,
                 'final_code_power' => $player->code_power,
                 'final_san_value' => $player->san_value,
                 'final_liver_health' => $player->liver_health,
                 'attendance_hours' => $player->attendance_hours,
-                'ending_id' => $endingId,
+                'ending_id' => $ending->id,
                 'finished_at' => now(),
             ]);
+
+            // 抓到結局後刪除玩家角色
             $player->delete();
 
             return response()->json([
@@ -389,55 +407,14 @@ class GameController extends Controller
                 'game_over' => true,
                 'record' => $record,
                 'ending' => [
-                    'id' => $endingId,
-                    'title' => $ending ? $ending->title : '被主任請喝咖啡',
-                    'description' => $ending ? $ending->description : '請假超過時數限制，遭到退訓！',
+                    'id' => $ending->id,
+                    'title' => $ending->title,
+                    'description' => $ending->description,
                 ]
             ]);
         }
 
-        // 核心邏輯：如果是 Part 1 請假，推進到 Part 2；如果是 Part 2 請假，進入下一週 Part 1
-        if ($currentPart === 1) {
-            $player->current_part = 2;
-            $player->current_event_id = null;
-        } else {
-            $player->current_week += 1;
-            $player->current_part = 1;
-            $player->current_event_id = null;
-
-            // 檢查是否超過 12 週結訓
-            if ($player->current_week > 12) {
-                $endingId = ($player->code_power >= 80) ? 2 : 3;
-                $ending = Ending::find($endingId);
-                $record = GameRecord::create([
-                    'player_code' => $player->player_code,
-                    'player_name' => $player->player_name,
-                    'background_class' => $player->background_class,
-                    'final_week' => 12,
-                    'final_code_power' => $player->code_power,
-                    'final_san_value' => $player->san_value,
-                    'final_liver_health' => $player->liver_health,
-                    'attendance_hours' => $player->attendance_hours,
-                    'ending_id' => $endingId,
-                    'finished_at' => now(),
-                ]);
-                $player->delete();
-
-                return response()->json([
-                    'success' => true,
-                    'game_over' => true,
-                    'record' => $record,
-                    'ending' => [
-                        'id' => $endingId,
-                        'title' => $ending ? $ending->title : '結訓',
-                        'description' => $ending ? $ending->description : '恭喜完成職訓！',
-                    ]
-                ]);
-            }
-        }
-
-        $player->save();
-
+        // 6. 如果沒有觸發結局，正常回傳結果
         return response()->json([
             'success' => true,
             'game_over' => false,
@@ -531,6 +508,8 @@ class GameController extends Controller
             if (isset($conditions['max_attendance_score']) && $player->attendance_hours < $conditions['max_attendance_score']) {
                 $isMatched = false;
             }
+
+            logger("檢查結局: {$ending->record_code} | isMatched: " . ($isMatched ? 'true' : 'false') . " | 當前週數: {$player->current_week} | 請假時數: {$player->attendance_hours} | 程式力: {$player->code_power}");
 
             // 只要全部通過，回傳這個自動結局！
             if ($isMatched) {
