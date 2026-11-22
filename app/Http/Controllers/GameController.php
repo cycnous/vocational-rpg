@@ -218,6 +218,47 @@ class GameController extends Controller
         $player->liver_health = max(0, min(100, $player->liver_health + $option->liver_change));
         $player->attendance_hours += abs($option->attendance_delta ?? 0);
 
+        // 檢查這是不是隱藏招募事件（event_type === 'recruitment' 或 'secret'）
+        // 並且判斷玩家是不是選了「接受面試」的那個選項！
+        $event = $option->event; // 透過關聯取得當前選項所屬的事件
+
+        if ($event && in_array($event->event_type, ['secret']) && str_contains($option->content, '接受提前招募')) {
+
+            // 1. 撈出隱藏結局（record_code 為 'secret'）
+            $secretEnding = Ending::where('record_code', 'secret')->first();
+
+            if ($secretEnding) {
+                // 2. 建立歷史結算紀錄
+                $record = GameRecord::create([
+                    'player_code' => $player->player_code,
+                    'player_name' => $player->player_name,
+                    'background_class' => $player->background_class,
+                    'final_week' => $player->current_week,
+                    'final_code_power' => $player->code_power,
+                    'final_san_value' => $player->san_value,
+                    'final_liver_health' => $player->liver_health,
+                    'attendance_hours' => $player->attendance_hours,
+                    'ending_id' => $secretEnding->id,
+                    'finished_at' => now(),
+                ]);
+
+                // 3. 刪除玩家主表（遊戲結束）
+                $player->delete();
+
+                // 4. 回傳結算畫面給前端
+                return response()->json([
+                    'success' => true,
+                    'game_over' => true,
+                    'record' => $record,
+                    'ending' => [
+                        'id' => $secretEnding->id,
+                        'title' => $secretEnding->title,
+                        'description' => $secretEnding->description,
+                    ]
+                ]);
+            }
+        }
+
         // 1. 跑完這回合的事件或數值變動後，先透過資料驅動引擎檢查「是否觸發了任何結局」
         $ending = $this->checkEnding($player);
 
