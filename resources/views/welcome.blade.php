@@ -191,7 +191,7 @@
                             <!-- 大型角色圖片 -->
                             <div class="character-preview flex-grow-1 d-flex align-items-center justify-content-center">
                                 <div class="preview-image-frame text-center">
-                                    <img id="preview-character" src="{{ asset('images/characters/graduate.png') }}" alt="目前選擇的角色：優化畢業生"
+                                    <img id="preview-character" src="{{ asset('images/characters/scenes/graduate.png') }}" alt="目前選擇的角色：優化畢業生"
                                         class="img-fluid" style="max-height: 260px;">
                                 </div>
                             </div>
