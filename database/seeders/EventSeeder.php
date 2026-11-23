@@ -3,1556 +3,1896 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use App\Models\Event;
+use App\Models\EventOption;
 
 class EventSeeder extends Seeder
 {
+    /**
+     * Run the database seeds.
+     * 包含 50 筆事件（3 主線、1 救援、1 隱藏招募、45 隨機）與 151 筆選項（每題至少 2 個基本選項 + 四大背景特殊選項）
+     */
     public function run(): void
     {
-        // ==========================================
-        // 1. 固定主線事件 (Main Events：第 1, 6, 12 週) (共 3 則)
-        // ==========================================
+        // 暫時關閉外鍵檢查以清空舊資料，確保重複執行 Seeder 時 ID 從 1 開始對齊
+        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        EventOption::truncate();
+        Event::truncate();
+        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
-        // ID: 1
-        $event1 = Event::create([
-            'title' => '開局報到與破冰自我介紹',
-            'description' => '第一天踏入職訓局教室，冷氣冷得像冷凍庫。班導要求大家輪流上台自我介紹並說明轉職動機，台下坐著各路牛鬼蛇神。',
-            'event_type' => 'main',
-            'trigger_week' => 1,
-            'phase' => null,
-        ]);
-        $event1->options()->createMany([
+        $eventsData = [
             [
-                'content' => '認真展示學習決心，立下成為全端工程師的志願',
-                'required_class' => null,
-                'code_power_change' => 5,
-                'san_change' => -4,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '老師對你點了點頭，但你也感受到了同儕競爭的無形壓力。',
+                'id'           => 1,
+                'title'        => '開訓典禮與環境大魔王',
+                'description'  => '第一天踏入職訓局教室，班導正在說明出勤紅線規定，台上講師要求大家立刻裝好 VS Code、Git 與本地開發環境。看著滿滿的英文終端機畫面與就業補助金申請表，你的職訓冒險正式開始！',
+                'event_type'   => 'main',
+                'trigger_week' => 1,
+                'phase'        => null,
+                'options'      => [
+                    [
+                        'content'           => '照著講義一步步安裝設定，遇到報錯就硬著頭皮查英文文件排錯',
+                        'required_class'    => null,
+                        'code_power_change' => 6,
+                        'san_change'        => -5,
+                        'liver_change'      => -2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '第一天就被環境變數與路徑報錯折磨得精神緊繃，但你成功靠自己搞定了！',
+                    ],
+                    [
+                        'content'           => '先找鄰座同學互相核對設定步驟，一起把關卡慢慢排除',
+                        'required_class'    => null,
+                        'code_power_change' => 3,
+                        'san_change'        => 3,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '兩人一起研究比單打獨鬥安心多了，還順便認識了未來的專題戰友！',
+                    ],
+                    [
+                        'content'           => '【優化畢業生】熟練填完非自願離職補助表，並用過往企業溝通技巧幫全排搞定環境設定',
+                        'required_class'    => 'graduate',
+                        'code_power_change' => 6,
+                        'san_change'        => 4,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '領著資遣費與職訓津貼心態超穩！你順手幫旁邊文組同學修好環境，瞬間成為全排靠山。',
+                    ],
+                    [
+                        'content'           => '【滿級重練大佬】十分鐘開終端機批次裝完環境並寫好 Alias，深藏功與名',
+                        'required_class'    => 'veteran',
+                        'code_power_change' => 9,
+                        'san_change'        => 2,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '對早就寫過 Code 的你來說這只是熱身，剩下的時間你已經在研究期末專題架構了。',
+                    ],
+                ],
             ],
             [
-                'content' => '低調帶過，只說自己是來重新學習基礎的',
-                'required_class' => null,
-                'code_power_change' => 2,
-                'san_change' => 4,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '安全下莊！沒人注意到你，心情輕鬆了不少。',
+                'id'           => 2,
+                'title'        => '期中專題分組與進度檢核',
+                'description'  => '轉眼來到第 6 週，期中專題發表就在眼前。組員們對資料庫正規化與版面切版意見分歧，講師正拿著評分表逐桌巡視，準備驗收大家的階段性成果。',
+                'event_type'   => 'main',
+                'trigger_week' => 6,
+                'phase'        => null,
+                'options'      => [
+                    [
+                        'content'           => '熬夜把所有組員的程式碼全部重構並強行整合進主分支',
+                        'required_class'    => null,
+                        'code_power_change' => 11,
+                        'san_change'        => -12,
+                        'liver_change'      => -10,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '專案順利跑起來了，但連續通宵重構讓你的理智與肝指數雙雙拉警報！',
+                    ],
+                    [
+                        'content'           => '優先確保核心 CRUD 流程能順暢運作，暫時先隱藏未完成頁面',
+                        'required_class'    => null,
+                        'code_power_change' => 5,
+                        'san_change'        => -3,
+                        'liver_change'      => -2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '頂著檢核壓力做出務實取捨，雖然有點遺憾但展示過程零報錯過關！',
+                    ],
+                    [
+                        'content'           => '【輪班星人倖存者】用過去面對奧客與高壓現場的冷靜，三言兩語安撫暴躁組員並穩住節奏',
+                        'required_class'    => 'survivor',
+                        'code_power_change' => 7,
+                        'san_change'        => 3,
+                        'liver_change'      => -2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '經歷過大夜班與無數突發狀況的你眼神毫無波瀾，組員瞬間被你的強大心理素質折服！',
+                    ],
+                    [
+                        'content'           => '【滿級重練大佬】悄悄把後端核心架構與 Git 分支流重新理順，低調帶飛全組',
+                        'required_class'    => 'veteran',
+                        'code_power_change' => 10,
+                        'san_change'        => -2,
+                        'liver_change'      => -3,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '雖然表面雲淡風輕，但幫新手組員收拾爛攤子還是消耗了不少精神力。',
+                    ],
+                ],
             ],
             [
-                'content' => '【本科系】順口聊起以前寫過演算法與資料結構',
-                'required_class' => 'cs_grad',
-                'code_power_change' => 7,
-                'san_change' => -5,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '全班瞬間把你當成大腿，下課後立刻有五個人來問你問題。',
+                'id'           => 3,
+                'title'        => '期末專題 Demo 最終戰',
+                'description'  => '第 12 週結訓日！台下坐著邀請來的企業徵才主管與評審老師。你們組的專案剛在五分鐘前修好最後一個 CORS 報錯，現在輪到你上台進行 Live Demo 了！',
+                'event_type'   => 'main',
+                'trigger_week' => 12,
+                'phase'        => null,
+                'options'      => [
+                    [
+                        'content'           => '硬著頭皮現場加碼即時操作複雜的後台篩選與壓力測試展示',
+                        'required_class'    => null,
+                        'code_power_change' => 10,
+                        'san_change'        => -8,
+                        'liver_change'      => -4,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '高難度 Live Demo 驚險過關，但台上每一秒都在燃燒你的腎上腺素！',
+                    ],
+                    [
+                        'content'           => '深呼吸按照排練好的腳本穩健展示，把技術難題交給組員應答',
+                        'required_class'    => null,
+                        'code_power_change' => 6,
+                        'san_change'        => 4,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '團隊分工默契十足，展示條理分明、毫無冷場，順利完成結訓發表！',
+                    ],
+                    [
+                        'content'           => '【優化畢業生】結合過去產業實務痛點進行商業價值簡報，精準打中企業主管胃口',
+                        'required_class'    => 'graduate',
+                        'code_power_change' => 8,
+                        'san_change'        => 5,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '社會歷練派上大用場！你清楚知道老闆想聽什麼，會後立刻有主管主動遞名片！',
+                    ],
+                    [
+                        'content'           => '【轉職初心勇者】真誠分享三個月從零開始寫出完整系統的熱血歷程，感動全場評審',
+                        'required_class'    => 'beginner',
+                        'code_power_change' => 7,
+                        'san_change'        => 6,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '雖然不是最深奧的技術，但你驚人的成長曲線與學習熱忱讓評審紛紛給予高度肯定！',
+                    ],
+                ],
             ],
-        ]);
+            [
+                'id'           => 4,
+                'title'        => '身心警報：班導的關懷約談',
+                'description'  => '你連續幾天精神渙散、黑眼圈深得像熊貓，連寫個迴圈都會忘記加結束條件。下課時班導把你叫到走廊外，遞給你一杯溫水，問你最近是不是撐不住了。',
+                'event_type'   => 'rescue',
+                'trigger_week' => null,
+                'phase'        => null,
+                'options'      => [
+                    [
+                        'content'           => '聽從班導建議去保健室小睡片刻並喝杯熱茶放空（理智值 +15）',
+                        'required_class'    => null,
+                        'code_power_change' => 0,
+                        'san_change'        => 15,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '暫時放下滿腦子的報錯與進度，你的精神狀態明顯穩定了下來。',
+                    ],
+                    [
+                        'content'           => '去操場慢跑流汗並伸展僵硬的肩頸與眼睛（健康值 +15）',
+                        'required_class'    => null,
+                        'code_power_change' => 0,
+                        'san_change'        => 0,
+                        'liver_change'      => 15,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '活動筋骨後身體暖和了起來，久坐帶來的疲勞感消散了大半。',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 5,
+                'title'        => '神秘獵頭的提前面試邀約',
+                'description'  => '你在 GitHub 上的開源小工具與課堂作品意外引起某間新創技術長的注意！對方私訊詢問你是否願意這週直接參加快速技術面試，通過就能直接發 Offer 提前轉職。',
+                'event_type'   => 'recruitment',
+                'trigger_week' => null,
+                'phase'        => null,
+                'options'      => [
+                    [
+                        'content'           => '接受提前招募！立刻準備作品集參加技術面試',
+                        'required_class'    => null,
+                        'code_power_change' => 5,
+                        'san_change'        => 5,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '你展現出的實戰能力與學習熱忱讓面試官印象深刻，當場獲得提前錄取資格！',
+                    ],
+                    [
+                        'content'           => '婉拒提前招募，決定陪組員一起完成第 12 週期末專題',
+                        'required_class'    => null,
+                        'code_power_change' => 5,
+                        'san_change'        => 5,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '你選擇信守對團隊的承諾留下來奮戰，這份責任感讓你內心更加堅定。',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 6,
+                'title'        => 'CSS 置中世紀難題',
+                'description'  => '明明只是一個簡單的登入卡片，為什麼 `justify-content: center` 和 `margin: 0 auto` 怎麼調都偏右邊 20px？距離下課只剩 15 分鐘。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'early',
+                'options'      => [
+                    [
+                        'content'           => '打開開發者工具逐層死磕盒子模型與 Margin 數值直到完全對齊',
+                        'required_class'    => null,
+                        'code_power_change' => 6,
+                        'san_change'        => -5,
+                        'liver_change'      => -2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '盯著 CSS 數值調到眼睛酸澀、煩躁感直線上升，但終於把那 20px 偏差修掉了！',
+                    ],
+                    [
+                        'content'           => '先加上顯眼的邊框顏色標出各區塊範圍再微調，差不多對齊就交差',
+                        'required_class'    => null,
+                        'code_power_change' => 3,
+                        'san_change'        => 2,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '不跟這 2px 過不去，準時下課放過自己一馬！',
+                    ],
+                    [
+                        'content'           => '【轉職初心勇者】抱著不服輸的熱血把 MDN Flexbox 指南從頭啃完，徹底搞懂主軸與交錯軸',
+                        'required_class'    => 'beginner',
+                        'code_power_change' => 8,
+                        'san_change'        => -2,
+                        'liver_change'      => -2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '雖然燒了不少腦細胞消化觀念，但豁然開朗的那一刻讓你對前端產生了滿滿熱情！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 7,
+                'title'        => 'Git 第一次 Push 就衝突',
+                'description'  => '剛學會 `git add` 與 `git commit`，結果一執行 `git push` 終端機就跳出一整排紅字 `rejected (fetch first)`，你完全看不懂發生了什麼事。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'early',
+                'options'      => [
+                    [
+                        'content'           => '直接下 `git pull` 把遠端變更拉下來，對著滿螢幕 `<<<<<<< HEAD` 硬解衝突',
+                        'required_class'    => null,
+                        'code_power_change' => 7,
+                        'san_change'        => -7,
+                        'liver_change'      => -2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '第一次看到滿版衝突標記差點心臟驟停，精神消耗極大但總算學會解衝突了。',
+                    ],
+                    [
+                        'content'           => '先把本地修改備份到桌面，重新 Clone 一份乾淨專案再貼回程式碼',
+                        'required_class'    => null,
+                        'code_power_change' => 2,
+                        'san_change'        => 3,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '雖然方法土法煉鋼，但完全不用面對恐怖的合併衝突，心情輕鬆多了！',
+                    ],
+                    [
+                        'content'           => '【滿級重練大佬】瞄一眼終端機訊息就順手完成 Rebase 並順便教同桌什麼是快轉合併',
+                        'required_class'    => 'veteran',
+                        'code_power_change' => 9,
+                        'san_change'        => 2,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '對老江湖來說這根本是日常呼吸，同學看你的眼神彷彿在看神仙！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 8,
+                'title'        => 'HTML 語意化標籤大掃除',
+                'description'  => '講師批改作業時指出你的網頁通通都是 `<div>` 包 `<div>`，簡直是「Div 地獄」，要求全部重構成符合無障礙規範的語意化標籤。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'early',
+                'options'      => [
+                    [
+                        'content'           => '對照 MDN 無障礙規範，把全站上百個 `<div>` 逐一重構成語意化標籤',
+                        'required_class'    => null,
+                        'code_power_change' => 6,
+                        'san_change'        => -6,
+                        'liver_change'      => -2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '改標籤改到懷疑人生，選取器還全部跑掉重寫，精神力大幅耗損。',
+                    ],
+                    [
+                        'content'           => '先改好首頁主要區塊的 header 與 main，其餘內頁等有空再慢慢整理',
+                        'required_class'    => null,
+                        'code_power_change' => 3,
+                        'san_change'        => 1,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '保留體力不一次硬幹到底，至少版面結構已經清楚許多。',
+                    ],
+                    [
+                        'content'           => '【轉職初心勇者】發揮文商科的結構與文章排版邏輯，把網頁大綱整理得像論文一樣工整',
+                        'required_class'    => 'beginner',
+                        'code_power_change' => 6,
+                        'san_change'        => 2,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '你發現寫 HTML 語意化標籤跟寫企劃書架構超像，意外找到了跨領域的共通點！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 9,
+                'title'        => 'RWD 手機版面大崩壞',
+                'description'  => '在 27 吋電腦螢幕上看起來完美無瑕的切版，一打開 F12 切換成 iPhone 尺寸，導覽列直接把整個畫面撐出水平捲軸。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'early',
+                'options'      => [
+                    [
+                        'content'           => '針對 6 種常見手機與平板尺寸逐一寫死 Media Query 斷點微調',
+                        'required_class'    => null,
+                        'code_power_change' => 7,
+                        'san_change'        => -6,
+                        'liver_change'      => -3,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '調完 iPhone 換 Android 破版，反覆測試讓你的耐心幾乎見底。',
+                    ],
+                    [
+                        'content'           => '直接套用 `flex-wrap: wrap` 讓導覽列自動換行，先求不出現水平捲軸就好',
+                        'required_class'    => null,
+                        'code_power_change' => 3,
+                        'san_change'        => 2,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '快速解決破版危機，保留精神應付明天的課程。',
+                    ],
+                    [
+                        'content'           => '【輪班星人倖存者】站在挑剔顧客的角度瘋狂測試各種奇葩螢幕尺寸，把所有破版死角全修掉',
+                        'required_class'    => 'survivor',
+                        'code_power_change' => 8,
+                        'san_change'        => -1,
+                        'liver_change'      => -2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '以前被奧客訓練出的極致服務敏感度，讓你的 RWD 頁面在任何裝置上都無懈可擊！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 10,
+                'title'        => 'JavaScript 非同步執行順序迷航',
+                'description'  => '你寫了一段 `fetch` 抓資料，結果 `console.log` 印出來的永遠是 `undefined`，資料總是慢半拍才出現。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'early',
+                'options'      => [
+                    [
+                        'content'           => '翻遍技術文章重寫成 `async / await` 並加上完整錯誤捕捉',
+                        'required_class'    => null,
+                        'code_power_change' => 8,
+                        'san_change'        => -6,
+                        'liver_change'      => -2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '搞懂非同步時間差燒掉了大量腦細胞，腦袋嗡嗡作響但功力大增！',
+                    ],
+                    [
+                        'content'           => '先在畫面加上 `setTimeout` 延遲半秒再渲染，眼不見為淨',
+                        'required_class'    => null,
+                        'code_power_change' => 1,
+                        'san_change'        => 4,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '雖然是非常不講武德的寫法，但資料確實顯示出來了，先下課吃飯要緊！',
+                    ],
+                    [
+                        'content'           => '【滿級重練大佬】直接用 `Promise.all` 併發處理多支 API 請求並寫好封裝工具函式',
+                        'required_class'    => 'veteran',
+                        'code_power_change' => 10,
+                        'san_change'        => 1,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '優雅又高效的非同步寫法，連路過看螢幕的講師都忍不住點讚！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 11,
+                'title'        => 'Bootstrap 格線系統失控',
+                'description'  => '想用 Bootstrap 的 `row` 和 `col-md-4` 排三張卡片，結果因為自己多寫了一層 `padding`，導致第三張卡片永遠被擠到下一行。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'early',
+                'options'      => [
+                    [
+                        'content'           => '逐行翻閱 Bootstrap 原始碼排查 Gutter 負邊距計算原理並修正',
+                        'required_class'    => null,
+                        'code_power_change' => 6,
+                        'san_change'        => -5,
+                        'liver_change'      => -1,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '研究框架底層 CSS 規則讓人頭昏眼花，但從此再也不會排錯格線了。',
+                    ],
+                    [
+                        'content'           => '直接把卡片改成兩欄排列，反正看起來整齊就先交作業',
+                        'required_class'    => null,
+                        'code_power_change' => 2,
+                        'san_change'        => 3,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '不跟三欄式硬碰硬，輕鬆交差讓大腦喘口氣！',
+                    ],
+                    [
+                        'content'           => '【轉職初心勇者】拿白紙把 12 格線的 Margin 與 Padding 盒子模型畫出來徹底算一遍',
+                        'required_class'    => 'beginner',
+                        'code_power_change' => 6,
+                        'san_change'        => -1,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '用最紮實的笨功夫把 CSS 盒模型算清楚，從此再也沒有排不齊的版面！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 12,
+                'title'        => '深夜作業截止倒數',
+                'description'  => '凌晨一點半，明早九點要交的個人履歷切版作業還差深色模式切換功能，你的眼皮已經重到快黏在一起。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'early',
+                'options'      => [
+                    [
+                        'content'           => '灌兩杯黑咖啡硬撐到凌晨三點半把深色模式與動畫全做完',
+                        'required_class'    => null,
+                        'code_power_change' => 8,
+                        'san_change'        => -9,
+                        'liver_change'      => -10,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '作業獲得最高分，但隔天在教室頭暈目眩、精神幾近崩潰！',
+                    ],
+                    [
+                        'content'           => '放棄深色模式加分題，準時關電腦上床睡滿八小時',
+                        'required_class'    => null,
+                        'code_power_change' => 1,
+                        'san_change'        => 7,
+                        'liver_change'      => 6,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '充足的睡眠治癒了連日來的緊繃神經，精神與體力雙雙回血！',
+                    ],
+                    [
+                        'content'           => '【輪班星人倖存者】凌晨一點半對曾上過大夜班的你來說只是小菜一碟，從容寫完還能敷個面膜',
+                        'required_class'    => 'survivor',
+                        'code_power_change' => 7,
+                        'san_change'        => 1,
+                        'liver_change'      => -2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '大夜班鍛鍊出的生理時鐘與抗壓性在此刻發威，輕鬆交出高完成度作業！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 13,
+                'title'        => '同學的求救訊號',
+                'description'  => '坐在隔壁的同學因為漏寫一個分號與括號，整個 JS 檔案報錯跑不動，一臉絕望地轉頭向你求救。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'early',
+                'options'      => [
+                    [
+                        'content'           => '花半小時幫同學從頭解釋作用域並找出漏掉的分號，結果自己進度落後只能加班趕',
+                        'required_class'    => null,
+                        'code_power_change' => 5,
+                        'san_change'        => -4,
+                        'liver_change'      => -3,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '雖然收穫了同學的感謝，但晚上得自己留下來補進度，心好累。',
+                    ],
+                    [
+                        'content'           => '拍拍同學肩膀請他舉手問助教，自己先戴上耳機衝刺進度',
+                        'required_class'    => null,
+                        'code_power_change' => 4,
+                        'san_change'        => 1,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '專注顧好自己的學習節奏，不被外界干擾打亂步調。',
+                    ],
+                    [
+                        'content'           => '【滿級重練大佬】一秒掃過螢幕精準指出第 42 行少了一個右大括號，深藏功與名',
+                        'required_class'    => 'veteran',
+                        'code_power_change' => 6,
+                        'san_change'        => 4,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '人體靜態語法分析器上線！同學驚呼你簡直長了寫輪眼。',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 14,
+                'title'        => '冷氣房裡的溫度戰爭',
+                'description'  => '教室冷氣開到 20 度宛如冷凍庫，坐在出風口正下方的你手指僵硬到打字頻頻按錯鍵，但前排同學卻喊好熱。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'early',
+                'options'      => [
+                    [
+                        'content'           => '咬牙忍著凍僵的手指繼續狂敲練習題，不放過任何一分鐘實作時間',
+                        'required_class'    => null,
+                        'code_power_change' => 5,
+                        'san_change'        => -5,
+                        'liver_change'      => -4,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '在 20 度冷氣下硬撐打字讓手指抽筋、心情極度煩躁，但練習題全部寫完了。',
+                    ],
+                    [
+                        'content'           => '乾脆去茶水間裝杯熱水暖手、順便跟同學哈啦聊天放鬆一下',
+                        'required_class'    => null,
+                        'code_power_change' => 0,
+                        'san_change'        => 6,
+                        'liver_change'      => 3,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '暫時逃離冷凍庫喘口氣，身心都暖和了起來！',
+                    ],
+                    [
+                        'content'           => '【優化畢業生】發揮過去在大公司累積的協調溝通功力，主動居中協調並說服前後排各退一步，請班代聯絡總務處調整空調風向',
+                        'required_class'    => 'graduate',
+                        'code_power_change' => 2,
+                        'san_change'        => 6,
+                        'liver_change'      => 3,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '三言兩語就化解了教室冷氣戰爭，大家紛紛對你的處事圓融豎起大拇指！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 15,
+                'title'        => 'VS Code 套件大爆炸',
+                'description'  => '聽信網路推薦一次裝了 30 個自動化擴充套件，結果現在每打一個字母都會跳出五個不同的自動補全框，電腦風扇狂轉。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'early',
+                'options'      => [
+                    [
+                        'content'           => '花一小時逐一排查衝突的擴充套件並手動調整 JSON 快捷鍵衝突',
+                        'required_class'    => null,
+                        'code_power_change' => 6,
+                        'san_change'        => -5,
+                        'liver_change'      => -1,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '排除套件衝突讓人煩躁不已，但編輯器終於恢復絲滑順暢。',
+                    ],
+                    [
+                        'content'           => '直接全部停用回歸記事本般的純淨介面，提早下課去買手搖飲',
+                        'required_class'    => null,
+                        'code_power_change' => 2,
+                        'san_change'        => 5,
+                        'liver_change'      => 1,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '斷捨離成功！喝口手搖飲心情瞬間好轉。',
+                    ],
+                    [
+                        'content'           => '【滿級重練大佬】直接匯入自己平時常用的極簡設定檔與快捷鍵，三分鐘恢復高效狀態',
+                        'required_class'    => 'veteran',
+                        'code_power_change' => 7,
+                        'san_change'        => 3,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '早就有自己習慣的生產力配置，完全不被花俏套件干擾！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 16,
+                'title'        => '變數命名選擇困難症',
+                'description'  => '寫函式時卡在要取名為 `getUserData`、`fetchUserInfo` 還是 `loadProfile`，盯著螢幕發呆了整整二十分鐘。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'early',
+                'options'      => [
+                    [
+                        'content'           => '為了追求 Clean Code 精神，把整個檔案上百行變數全部重命名並重測',
+                        'required_class'    => null,
+                        'code_power_change' => 6,
+                        'san_change'        => -5,
+                        'liver_change'      => -1,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '改到眼花撩亂還差點改壞功能，雖然程式碼變美了但精神力大減。',
+                    ],
+                    [
+                        'content'           => '隨便取個 `tempData1`、`tempData2` 先跑通再說，下課準時走人',
+                        'required_class'    => null,
+                        'code_power_change' => 2,
+                        'san_change'        => 4,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '能動就是好程式！不再自我內耗，心情無比舒暢。',
+                    ],
+                    [
+                        'content'           => '【轉職初心勇者】發揮文商科的英文詞彙底子，為每個函式選出最精準傳神的動詞命名',
+                        'required_class'    => 'beginner',
+                        'code_power_change' => 5,
+                        'san_change'        => 3,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '你的程式碼讀起來就像流暢的英文散文一樣自然，連講師都稱讚可讀性極高！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 17,
+                'title'        => '午餐便當的誘惑',
+                'description'  => '中午訂了超澎湃的雞腿便當，下午一點半的資料庫概念課簡直是意志力煉獄，眼前的投影片開始出現重影。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'early',
+                'options'      => [
+                    [
+                        'content'           => '猛灌雙倍濃縮美式咖啡、站到教室最後面硬撐著抄完所有資料庫筆記',
+                        'required_class'    => null,
+                        'code_power_change' => 6,
+                        'san_change'        => -5,
+                        'liver_change'      => -4,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '咖啡因強行拉高專注力卻引發心悸，下午撐得非常辛苦但觀念全抄下來了。',
+                    ],
+                    [
+                        'content'           => '順從生理時鐘趴下來睡滿二十分鐘，醒來神清氣爽',
+                        'required_class'    => null,
+                        'code_power_change' => 0,
+                        'san_change'        => 7,
+                        'liver_change'      => 5,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '雖然漏聽了一段正規化講解，但補眠讓大腦與肝臟都獲得了寶貴的修復！',
+                    ],
+                    [
+                        'content'           => '【輪班星人倖存者】啟動在服務業練就的「微笑清醒模式」，眼神銳利地撐完整堂下午課',
+                        'required_class'    => 'survivor',
+                        'code_power_change' => 5,
+                        'san_change'        => 2,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '連站十二小時班都撐過來了，坐著吹冷氣聽課對你來說簡直是享受！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 18,
+                'title'        => 'Figma 設計稿像素級還原',
+                'description'  => 'UI 課要求把設計稿還原到誤差 1px 以內，但設計師給的間距是 17px、圓角是 13px，讓強迫症發作的你無比痛苦。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'early',
+                'options'      => [
+                    [
+                        'content'           => '拿著像素尺規工具逐個元件死磕，把誤差壓到 0.5px 以內才肯罷休',
+                        'required_class'    => null,
+                        'code_power_change' => 7,
+                        'san_change'        => -7,
+                        'liver_change'      => -3,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '強迫症發作調到精神耗弱，成品完美還原但你的理智線差點斷裂。',
+                    ],
+                    [
+                        'content'           => '肉眼看起來差不多就交件，剩下的時間拿來逛網頁放空',
+                        'required_class'    => null,
+                        'code_power_change' => 2,
+                        'san_change'        => 4,
+                        'liver_change'      => 1,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '放過自己也放過瀏覽器，保留理智才是長久之計。',
+                    ],
+                    [
+                        'content'           => '【優化畢業生】用過往與客戶對接規格的經驗，與講師確認合理誤差範圍後高效交付',
+                        'required_class'    => 'graduate',
+                        'code_power_change' => 6,
+                        'san_change'        => 4,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '懂得抓大放小、精準對齊交付標準，展現出成熟職場人的工作節奏！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 19,
+                'title'        => '本機環境與教室電腦不同步',
+                'description'  => '昨晚在家裡寫得好好的網頁，早上用隨身碟帶到職訓局電腦一開，圖片路徑全部破圖、字體也跑掉。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'early',
+                'options'      => [
+                    [
+                        'content'           => '在教室緊張地逐個資料夾修改路徑並重新上傳所有圖片直到正常',
+                        'required_class'    => null,
+                        'code_power_change' => 6,
+                        'san_change'        => -5,
+                        'liver_change'      => -1,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '在全班同學面前手忙腳亂修破圖壓力山大，總算在驗收前修好了。',
+                    ],
+                    [
+                        'content'           => '乾脆跟講師說家裡電腦壞了，現場重新用純文字版面應急展示',
+                        'required_class'    => null,
+                        'code_power_change' => 1,
+                        'san_change'        => 3,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '厚著臉皮混過一關，省下了大量重改路徑的麻煩。',
+                    ],
+                    [
+                        'content'           => '【優化畢業生】想到公用電腦會有資安風險，順手把個人登入憑證清除規範寫進筆記提醒大家',
+                        'required_class'    => 'graduate',
+                        'code_power_change' => 6,
+                        'san_change'        => 4,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '過去大公司的資安意識派上用場，既解決同步問題又守住了帳號安全！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 20,
+                'title'        => '第一週小考突襲',
+                'description'  => '講師早上突然宣布要進行 30 分鐘的 JavaScript 陣列操作與閉包隨堂測驗，不能查 Google 只能手寫。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'early',
+                'options'      => [
+                    [
+                        'content'           => '繃緊神經在紙上手寫推演每一步陣列變化與閉包記憶體參考，拼命拿滿分',
+                        'required_class'    => null,
+                        'code_power_change' => 8,
+                        'san_change'        => -7,
+                        'liver_change'      => -2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '手寫程式碼不能用自動補全簡直是精神酷刑，考完虛脫但成績名列前茅！',
+                    ],
+                    [
+                        'content'           => '會寫的寫一寫，不會的閉包題直接留白交卷去買早餐',
+                        'required_class'    => null,
+                        'code_power_change' => 2,
+                        'san_change'        => 5,
+                        'liver_change'      => 1,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '不為隨堂小考內耗自己，吃完蛋餅喝完奶茶整個人又活過來了！',
+                    ],
+                    [
+                        'content'           => '【滿級重練大佬】刻意收斂實力只用課堂教過的基礎語法滿分交卷，深怕太高調被抓去當助教',
+                        'required_class'    => 'veteran',
+                        'code_power_change' => 8,
+                        'san_change'        => 3,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '低調滿分過關！你完美扮演了一位「稍微有點天份的普通學員」。',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 21,
+                'title'        => 'MySQL 關聯查詢 N+1 危機',
+                'description'  => '專題首頁載入速度慢到像撥接網路，打開 Debug 工具一看，一個頁面竟然發送了 142 次重複的 SQL 查詢！',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'midterm',
+                'options'      => [
+                    [
+                        'content'           => '改用 `JOIN` 語法與 Eager Loading 重寫所有關聯查詢並逐一測試',
+                        'required_class'    => null,
+                        'code_power_change' => 10,
+                        'san_change'        => -7,
+                        'liver_change'      => -3,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '追蹤 142 次 SQL 查詢並全部重構讓人頭昏眼花，但頁面瞬間秒開！',
+                    ],
+                    [
+                        'content'           => '直接把首頁列表限制成只顯示最新 5 筆資料，掩蓋效能問題',
+                        'required_class'    => null,
+                        'code_power_change' => 2,
+                        'san_change'        => 3,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '眼不見為淨的偷吃步，載入變快了也不用傷腦筋！',
+                    ],
+                    [
+                        'content'           => '【滿級重練大佬】打開資料庫執行計畫為外鍵補上複合索引，查詢時間直接壓進 5 毫秒內',
+                        'required_class'    => 'veteran',
+                        'code_power_change' => 12,
+                        'san_change'        => 0,
+                        'liver_change'      => -1,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '老手的資料庫調校功力一出手就知有沒有，頁面載入快到像在開本地靜態檔！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 22,
+                'title'        => '組員直接 Force Push 蓋掉主線',
+                'description'  => '專題組員在解衝突時不小心下了 `git push -f`，把你昨晚熬夜寫好的三個 Controller 檔案直接從遠端倉庫抹除。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'midterm',
+                'options'      => [
+                    [
+                        'content'           => '心臟狂跳地敲下 `git reflog` 逐筆比對雜湊碼，耗費兩小時拼回所有檔案',
+                        'required_class'    => null,
+                        'code_power_change' => 10,
+                        'san_change'        => -10,
+                        'liver_change'      => -4,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '經歷了一場宛如拆炸彈的精神折磨，檔案救回來了但你快精神崩潰了！',
+                    ],
+                    [
+                        'content'           => '兩手一攤宣布昨晚進度作廢，大家一起去吃雞排消消氣明天再重寫',
+                        'required_class'    => null,
+                        'code_power_change' => 0,
+                        'san_change'        => 7,
+                        'liver_change'      => 2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '與其對著終端機崩潰，不如用炸雞排治癒受傷的心靈！',
+                    ],
+                    [
+                        'content'           => '【輪班星人倖存者】面對組員闖禍連眉頭都沒皺一下，先安慰快哭出來的組員再冷靜救回檔案',
+                        'required_class'    => 'survivor',
+                        'code_power_change' => 8,
+                        'san_change'        => 3,
+                        'liver_change'      => -1,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '比起以前現場設備當機、客人排隊罵人的場面，這點小事根本算不上危機！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 23,
+                'title'        => 'API 串接 CORS 跨域紅字',
+                'description'  => '前端 Axios 呼叫後端 API 時，瀏覽器無情噴出 `Access-Control-Allow-Origin` 錯誤，前後端組員開始互相甩鍋。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'midterm',
+                'options'      => [
+                    [
+                        'content'           => '翻遍伺服器設定檔與瀏覽器安全政策，硬把跨域請求與憑證傳遞調通',
+                        'required_class'    => null,
+                        'code_power_change' => 8,
+                        'san_change'        => -7,
+                        'liver_change'      => -2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '被 CORS 紅字轟炸了整個下午，理智值大幅下降但前後端終於打通了！',
+                    ],
+                    [
+                        'content'           => '先把後端資料寫死成前端假 JSON，等期中過後再煩惱串接',
+                        'required_class'    => null,
+                        'code_power_change' => 2,
+                        'san_change'        => 4,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '暫時避開跨域地獄，組內氣氛也跟著和平了下來。',
+                    ],
+                    [
+                        'content'           => '【優化畢業生】主動跳出來當前後端組員的溝通橋樑，定義好標準 API 規格書終結甩鍋',
+                        'required_class'    => 'graduate',
+                        'code_power_change' => 8,
+                        'san_change'        => 4,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '把跨部門溝通的硬實力帶進專題開發，前後端立刻握手言和高效推進！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 24,
+                'title'        => '資料庫 Migration 欄位打錯字',
+                'description'  => '資料表已經塞了上百筆測試假資料，才發現外鍵欄位把 `user_id` 拼成了 `usr_id`，改下去可能整組資料要重灌。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'midterm',
+                'options'      => [
+                    [
+                        'content'           => '寫一支新的 Migration 修正欄位並重寫全部假資料填充腳本',
+                        'required_class'    => null,
+                        'code_power_change' => 8,
+                        'san_change'        => -6,
+                        'liver_change'      => -2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '牽一髮動全身改了十幾個關聯檔案，改到懷疑人生但結構總算乾淨了。',
+                    ],
+                    [
+                        'content'           => '將錯就錯在程式碼裡加上註解「注意這裡少一個 e」，繼續往下寫',
+                        'required_class'    => null,
+                        'code_power_change' => 2,
+                        'san_change'        => 3,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '只要全組都知道那個欄位叫 `usr_id` 就沒問題了，省下大把時間！',
+                    ],
+                    [
+                        'content'           => '【轉職初心勇者】把資料表關聯圖重新手繪在白板上全組核對一次，確保再也不會拼錯欄位',
+                        'required_class'    => 'beginner',
+                        'code_power_change' => 6,
+                        'san_change'        => 3,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '你的視覺化整理幫全組釐清了所有外鍵關係，團隊失誤率大幅下降！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 25,
+                'title'        => 'OpenData 政府開放資料格式異常',
+                'description'  => '串接政府公開 JSON API 時，發現有些欄位是字串、有些是 null、偶爾還會回傳 HTML 錯誤頁，導致前端直接白畫面。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'midterm',
+                'options'      => [
+                    [
+                        'content'           => '為每個可能為 null 或格式異常的欄位寫滿多層防呆與正規表達式清洗',
+                        'required_class'    => null,
+                        'code_power_change' => 8,
+                        'san_change'        => -6,
+                        'liver_change'      => -2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '對付政府開放資料的奇葩格式讓人抓狂，寫完防呆感覺老了五歲。',
+                    ],
+                    [
+                        'content'           => '直接把正常的幾筆資料複製存成本地靜態 JSON 檔，拔掉外部 API 連線',
+                        'required_class'    => null,
+                        'code_power_change' => 1,
+                        'san_change'        => 5,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '再也不用被外部伺服器折磨，頓時海闊天空！',
+                    ],
+                    [
+                        'content'           => '【滿級重練大佬】在後端寫好資料清洗與快取轉接層，把髒資料整理成漂漂亮亮的標準 JSON',
+                        'required_class'    => 'veteran',
+                        'code_power_change' => 10,
+                        'san_change'        => 1,
+                        'liver_change'      => -1,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '用 Adapter 模式完美隔離外部髒資料，前端組員用起來直呼太爽了！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 26,
+                'title'        => '組內需求蔓延 (Feature Creep)',
+                'description'  => '離期中檢核只剩三天，組長突然提議：「我們要不要順便加上即時聊天室跟 AI 推薦功能，這樣比較帥？」',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'midterm',
+                'options'      => [
+                    [
+                        'content'           => '咬牙答應組長，連續三天加班硬把即時聊天室雛形趕出來',
+                        'required_class'    => null,
+                        'code_power_change' => 10,
+                        'san_change'        => -10,
+                        'liver_change'      => -8,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '功能是做出來了，但你的理智與肝臟都在發出嚴重抗議！',
+                    ],
+                    [
+                        'content'           => '直接拒絕組長並把電腦關機準時回家追劇休息',
+                        'required_class'    => null,
+                        'code_power_change' => 1,
+                        'san_change'        => 6,
+                        'liver_change'      => 4,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '守住了下班時間與身心健康，天塌下來有組長頂著！',
+                    ],
+                    [
+                        'content'           => '【優化畢業生】拿出過去被專案時程追殺的慘痛經驗，理性分析工時風險成功說服組長收斂需求',
+                        'required_class'    => 'graduate',
+                        'code_power_change' => 7,
+                        'san_change'        => 5,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '職場老鳥的風險意識救了全組一命，避免了期中發表開天窗的悲劇！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 27,
+                'title'        => 'SQL 注入與表單驗證漏洞',
+                'description'  => '測試時你在搜尋框隨手輸入了一個單引號 `\'`，結果整個後端直接噴出資料庫語法錯誤畫面。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'midterm',
+                'options'      => [
+                    [
+                        'content'           => '全面重寫所有 SQL 查詢為參數化綁定，並加上嚴格的後端正規驗證',
+                        'required_class'    => null,
+                        'code_power_change' => 9,
+                        'san_change'        => -6,
+                        'liver_change'      => -2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '逐一檢查每個輸入框有沒有注入風險非常耗神，但系統資安銅牆鐵壁！',
+                    ],
+                    [
+                        'content'           => '只把搜尋框的單引號過濾掉，祈禱測試時沒人輸入其他奇怪符號',
+                        'required_class'    => null,
+                        'code_power_change' => 2,
+                        'san_change'        => 3,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '快速補丁上線，保留精力做其他畫面。',
+                    ],
+                    [
+                        'content'           => '【輪班星人倖存者】模擬「最難搞奧客」在表單狂按亂打各種奇怪符號，把所有防呆漏洞全測出來',
+                        'required_class'    => 'survivor',
+                        'code_power_change' => 8,
+                        'san_change'        => 2,
+                        'liver_change'      => -1,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '沒有人比你更懂人類會怎麼用奇葩方式操作系統，你的表單防呆堅不可摧！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 28,
+                'title'        => 'XAMPP / Laragon 服務埠號被佔用',
+                'description'  => '早上開機啟動 Apache 與 MySQL 時，Port 80 和 3306 突然顯示被其他程式佔用，整個開發環境罷工。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'midterm',
+                'options'      => [
+                    [
+                        'content'           => '打開命令提示字元查 PID、強制結束程序並修改 Apache 與 MySQL 埠號',
+                        'required_class'    => null,
+                        'code_power_change' => 7,
+                        'san_change'        => -5,
+                        'liver_change'      => -1,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '一早就被環境故障搞得心浮氣躁，折騰半天總算看到綠燈亮起。',
+                    ],
+                    [
+                        'content'           => '重開機三次還是不行，乾脆先去樓下買杯咖啡散步等助教來救',
+                        'required_class'    => null,
+                        'code_power_change' => 0,
+                        'san_change'        => 6,
+                        'liver_change'      => 2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '把專業的事交給助教，自己先喝杯咖啡轉換心情！',
+                    ],
+                    [
+                        'content'           => '【轉職初心勇者】把排錯步驟截圖寫成超詳細「新手救星懶人包」貼在班群，獲得全班感謝',
+                        'required_class'    => 'beginner',
+                        'code_power_change' => 5,
+                        'san_change'        => 6,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '用新手聽得懂的白話文寫教學，你意外成為班上最受歡迎的筆記王！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 29,
+                'title'        => 'Session 與 Token 驗證鬼打牆',
+                'description'  => '明明登入成功拿到 Token 了，但只要重新整理頁面就會被踢回登入頁，檢查了兩小時還是找不到問題。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'midterm',
+                'options'      => [
+                    [
+                        'content'           => '逐行追蹤瀏覽器 Cookie、SameSite 屬性與後端 Session 生命週期直到修好',
+                        'required_class'    => null,
+                        'code_power_change' => 9,
+                        'san_change'        => -8,
+                        'liver_change'      => -3,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '驗證鬼打牆最磨人意志，抓出問題時你已經快靈魂出竅了。',
+                    ],
+                    [
+                        'content'           => '先把需要登入驗證的頁面全部改成公開存取，展示時假裝已經登入',
+                        'required_class'    => null,
+                        'code_power_change' => 1,
+                        'san_change'        => 5,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '展示時順暢無比，完全沒有人發現驗證被暫時繞過了！',
+                    ],
+                    [
+                        'content'           => '【滿級重練大佬】打開 Network 檢視請求標頭與 Cookie 屬性，三分鐘精準抓出跨站設定盲點',
+                        'required_class'    => 'veteran',
+                        'code_power_change' => 10,
+                        'san_change'        => 1,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '經驗值碾壓！你順便把自動刷新憑證的攔截器也一起寫好了。',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 30,
+                'title'        => '專題海報與簡報製作分工',
+                'description'  => '專題除了寫扣還要交介紹海報與簡報，技術組的人都不想做美編，會議氣氛陷入一片尷尬的沉默。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'midterm',
+                'options'      => [
+                    [
+                        'content'           => '自己一個人扛下所有簡報與海報排版，忙到半夜才把檔案生出來',
+                        'required_class'    => null,
+                        'code_power_change' => 4,
+                        'san_change'        => -7,
+                        'liver_change'      => -6,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '雖然成品不錯，但一個人做全組的美編簡直氣到內傷！',
+                    ],
+                    [
+                        'content'           => '直接套用免費簡報模板，十分鐘貼上文字截圖交差，省下時間早點睡',
+                        'required_class'    => null,
+                        'code_power_change' => 2,
+                        'san_change'        => 5,
+                        'liver_change'      => 3,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '把精力留給寫程式與休息，簡報有交就好！',
+                    ],
+                    [
+                        'content'           => '【轉職初心勇者】發揮文商背景的簡報提案長才，把技術架構轉化為超吸睛的視覺故事簡報',
+                        'required_class'    => 'beginner',
+                        'code_power_change' => 4,
+                        'san_change'        => 6,
+                        'liver_change'      => -1,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '在寫扣之外找到閃耀的舞台！全組看到你的簡報設計都驚呼太專業了！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 31,
+                'title'        => '午休時間的演算法刷題局',
+                'description'  => '幾位同學揪團在午休時間刷 LeetCode Medium 題目，討論著時間複雜度該怎麼從 $O(n^2)$ 優化到 $O(n)$。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'midterm',
+                'options'      => [
+                    [
+                        'content'           => '犧牲午休時間跟著強者一起燒腦推導雙指標與時間複雜度優化',
+                        'required_class'    => null,
+                        'code_power_change' => 9,
+                        'san_change'        => -5,
+                        'liver_change'      => -3,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '午休沒睡覺直接寫演算法超級燒腦，下午上課差點眼皮打架但實力大增！',
+                    ],
+                    [
+                        'content'           => '婉拒刷題局，吃完便當立刻戴上眼罩趴在桌上睡滿一小時',
+                        'required_class'    => null,
+                        'code_power_change' => 0,
+                        'san_change'        => 7,
+                        'liver_change'      => 5,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '充足的午休讓下午精神百倍，理智與健康都獲得滿滿補給！',
+                    ],
+                    [
+                        'content'           => '【滿級重練大佬】裝作路過隨口提示「要不要試試雙指標或雜湊表？」，優雅帶出最佳解',
+                        'required_class'    => 'veteran',
+                        'code_power_change' => 8,
+                        'san_change'        => 3,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '深藏不露的高手風範！同學們瞬間打開任督二脈解出題目。',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 32,
+                'title'        => '第三方金流 / 地圖 API 金鑰外洩危機',
+                'description'  => '差點把寫著真實 API Key 的 `.env` 檔案一起 commit 推上公開的 GitHub Repository！',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'midterm',
+                'options'      => [
+                    [
+                        'content'           => '緊急查指令用 `git filter-branch` 徹底清除歷史紀錄裡的金鑰並重換所有密碼',
+                        'required_class'    => null,
+                        'code_power_change' => 9,
+                        'san_change'        => -9,
+                        'liver_change'      => -2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '冷汗直流地清理 Git 歷史紀錄，心臟差點跳出來但徹底消除了外洩風險！',
+                    ],
+                    [
+                        'content'           => '直接把整個 GitHub Repository 改成 Private 私人倉庫，眼不見為淨',
+                        'required_class'    => null,
+                        'code_power_change' => 2,
+                        'san_change'        => 4,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '一鍵轉私人倉庫最省事，先壓壓驚再說！',
+                    ],
+                    [
+                        'content'           => '【優化畢業生】建立標準化 `.env.example` 與環境交接 SOP，確保全組開發環境安全一致',
+                        'required_class'    => 'graduate',
+                        'code_power_change' => 7,
+                        'san_change'        => 4,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '大廠級的規範意識讓專題專案管理質感瞬間拉滿！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 33,
+                'title'        => '週末線上黑客松組隊邀約',
+                'description'  => '班上幾位強者打算這週末組隊參加 48 小時黑客松，問你要不要一起爆肝拼個獎項放進履歷。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'midterm',
+                'options'      => [
+                    [
+                        'content'           => '答應參戰！週末兩天不眠不休全力衝刺做出完整產品原型',
+                        'required_class'    => null,
+                        'code_power_change' => 12,
+                        'san_change'        => -10,
+                        'liver_change'      => -10,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '兩天只睡四小時的極限爆肝換來了佳作獎狀，但身心已經到了極限！',
+                    ],
+                    [
+                        'content'           => '果斷婉拒邀約，週末關掉所有工作通知在家睡到自然醒追劇',
+                        'required_class'    => null,
+                        'code_power_change' => 0,
+                        'san_change'        => 10,
+                        'liver_change'      => 8,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '週末徹底放空充電，理智值與健康值雙雙大幅回升！',
+                    ],
+                    [
+                        'content'           => '【輪班星人倖存者】週末連戰 48 小時對前輪班星人來說就像普通連續加班，輕鬆撐到最後還精神奕奕',
+                        'required_class'    => 'survivor',
+                        'code_power_change' => 12,
+                        'san_change'        => -1,
+                        'liver_change'      => -3,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '隊友在凌晨四點集體陣亡時，只有你依然清醒地把簡報與 Demo 順利送出！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 34,
+                'title'        => '模糊不清的客戶模擬需求',
+                'description'  => '講師扮演難搞客戶進行需求訪談，只丟下一句「我要一個有科技感、會動、讓使用者覺得很高級的後台」。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'midterm',
+                'options'      => [
+                    [
+                        'content'           => '反覆猜測客戶心意改了五版動態特效，改到快把滑鼠摔爛',
+                        'required_class'    => null,
+                        'code_power_change' => 6,
+                        'san_change'        => -8,
+                        'liver_change'      => -2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '不斷被推翻重做是工程師最大的精神折磨，好不容易才讓對方點頭。',
+                    ],
+                    [
+                        'content'           => '直接套用現成漂亮的後台模板，告訴講師這就是最新科技感設計',
+                        'required_class'    => null,
+                        'code_power_change' => 3,
+                        'san_change'        => 4,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '自信就是最好的美學，竟然真的成功說服了對方！',
+                    ],
+                    [
+                        'content'           => '【輪班星人倖存者】精準聽出難搞客戶沒說出口的真實痛點，直接給出兩個具體方案讓對方秒選',
+                        'required_class'    => 'survivor',
+                        'code_power_change' => 6,
+                        'san_change'        => 5,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '多年第一線服務練就的讀心術，讓扮演難搞客戶的講師都忍不住拍手叫好！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 35,
+                'title'        => '檔案上傳功能記憶體溢位',
+                'description'  => '測試人員上傳了一張 15MB 的高解析度照片，結果後端圖片壓縮程式直接吃光記憶體當機。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'midterm',
+                'options'      => [
+                    [
+                        'content'           => '在後端手寫串流分塊讀取與 GD 圖片壓縮演算法，把記憶體佔用壓到最低',
+                        'required_class'    => null,
+                        'code_power_change' => 9,
+                        'san_change'        => -6,
+                        'liver_change'      => -2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '處理二進位圖片串流與記憶體釋放非常燒腦，但伺服器再也不會當機了！',
+                    ],
+                    [
+                        'content'           => '直接把前端上傳限制鎖死在 1MB 以下，超過就跳警告請使用者自己縮圖',
+                        'required_class'    => null,
+                        'code_power_change' => 2,
+                        'san_change'        => 4,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '把問題丟回給使用者是最高效的防禦性設計！',
+                    ],
+                    [
+                        'content'           => '【滿級重練大佬】實作串流分塊處理與自動轉檔輕量格式，順便加上友善進度條',
+                        'required_class'    => 'veteran',
+                        'code_power_change' => 10,
+                        'san_change'        => 1,
+                        'liver_change'      => -1,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '企業級的檔案上傳處理架構，效能與體驗雙雙拉滿！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 36,
+                'title'        => '深夜除錯的橡皮鴨時刻',
+                'description'  => '對著螢幕上的 Bug 苦戰三小時無解，正準備放棄時，突然發現只是把 `==` 寫成了 `=`。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'midterm',
+                'options'      => [
+                    [
+                        'content'           => '發現只是少寫一個等號後氣到捶桌子，強忍怒火繼續把剩下的單元測試補完',
+                        'required_class'    => null,
+                        'code_power_change' => 6,
+                        'san_change'        => -7,
+                        'liver_change'      => -2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '浪費三小時在一個等號上的挫敗感極重，理智值大幅滑落。',
+                    ],
+                    [
+                        'content'           => '苦笑一聲直接關電腦下班，決定去吃頓豪華宵夜犒賞辛苦的自己',
+                        'required_class'    => null,
+                        'code_power_change' => 1,
+                        'san_change'        => 7,
+                        'liver_change'      => 2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '既然已經抓出元兇，剩下的明天再說，先用美食療癒心靈！',
+                    ],
+                    [
+                        'content'           => '【轉職初心勇者】把這次搞笑除錯過程寫成圖文並茂的轉職日記，在社群引發熱烈共鳴',
+                        'required_class'    => 'beginner',
+                        'code_power_change' => 5,
+                        'san_change'        => 6,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '把挫折變成幽默的創作養分，好多工程師前輩在底下留言替你加油打氣！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 37,
+                'title'        => '期中後的燒肉慶功聚餐',
+                'description'  => '剛撐過期中專題發表，全班揪團晚上去吃燒肉吃到飽放鬆一下，但你手邊還有這週的作業沒寫完。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'midterm',
+                'options'      => [
+                    [
+                        'content'           => '婉拒聚餐留在空蕩蕩的教室獨自加班寫作業，聞著別人身上烤肉味寫扣',
+                        'required_class'    => null,
+                        'code_power_change' => 7,
+                        'san_change'        => -6,
+                        'liver_change'      => -3,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '作業是寫完了，但孤單加班的凄涼感讓你的理智值默默往下掉。',
+                    ],
+                    [
+                        'content'           => '徹底放鬆大吃燒肉吃到飽，和全班同學暢聊歡笑釋放壓力',
+                        'required_class'    => null,
+                        'code_power_change' => 0,
+                        'san_change'        => 10,
+                        'liver_change'      => 4,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '大口吃肉大聲笑，累積半學期的精神壓力瞬間煙消雲散！',
+                    ],
+                    [
+                        'content'           => '【滿級重練大佬】趁著烤肉局發揮「來交朋友」的初衷，和各組強者熱絡交流建立人脈網',
+                        'required_class'    => 'veteran',
+                        'code_power_change' => 3,
+                        'san_change'        => 9,
+                        'liver_change'      => 3,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '酒足飯飽之餘還順便收穫了好幾個未來內推的潛在人脈，這趟職訓超值了！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 38,
+                'title'        => '雲端伺服器部署權限地獄',
+                'description'  => '把專案部署到 Linux 雲端主機時，網站一直回傳 `403 Forbidden` 與 `500 Server Error`，原來是資料夾權限與 `.htaccess` 設定問題。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'late',
+                'options'      => [
+                    [
+                        'content'           => '對著全黑的 Linux SSH 終端機逐行排查權限與 Nginx 設定直到半夜上線',
+                        'required_class'    => null,
+                        'code_power_change' => 10,
+                        'san_change'        => -8,
+                        'liver_change'      => -4,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '在純文字指令介面與 500 錯誤搏鬥精神耗損極大，但網站終於成功上線了！',
+                    ],
+                    [
+                        'content'           => '改用圖形化一鍵部署平台託管專案，省去設定 Linux 伺服器的折磨',
+                        'required_class'    => null,
+                        'code_power_change' => 4,
+                        'san_change'        => 4,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '花點小錢買時間，網站順暢跑起來而且完全不用傷腦筋！',
+                    ],
+                    [
+                        'content'           => '【滿級重練大佬】直接寫好 Docker Compose 一鍵容器化部署腳本，順便幫其他組解決上線難題',
+                        'required_class'    => 'veteran',
+                        'code_power_change' => 12,
+                        'san_change'        => 1,
+                        'liver_change'      => -1,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '容器化部署絲滑上線，徹底告別「在我電腦上可以跑」的世紀難題！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 39,
+                'title'        => '結業履歷健檢：就業輔導員的犀利點評',
+                'description'  => '就業輔導員看著你的履歷表皺起眉頭：「你寫了會用 HTML/CSS/PHP，但這跟其他 30 個學員有什麼不同？你的亮點在哪？」',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'late',
+                'options'      => [
+                    [
+                        'content'           => '熬夜把履歷全部打掉重寫，為每個專案補上詳細架構圖與技術量化指標',
+                        'required_class'    => null,
+                        'code_power_change' => 7,
+                        'san_change'        => -6,
+                        'liver_change'      => -3,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '反覆推敲履歷用字遣詞非常耗神，但改完後的履歷質感脫胎換骨！',
+                    ],
+                    [
+                        'content'           => '先拿現有履歷直接投遞幾間公司試水溫，下課去公園散步放鬆心情',
+                        'required_class'    => null,
+                        'code_power_change' => 2,
+                        'san_change'        => 6,
+                        'liver_change'      => 2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '不給自己太大壓力，保持平常心迎接求職季。',
+                    ],
+                    [
+                        'content'           => '【優化畢業生】把過去傳產/科技業的領域知識結合全端技能，打造無可取代的跨界即戰力定位',
+                        'required_class'    => 'graduate',
+                        'code_power_change' => 6,
+                        'san_change'        => 7,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '輔導員眼睛一亮：「你這種懂產業痛點又會寫程式的人才，企業搶著要！」',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 40,
+                'title'        => '模擬面試白板題突襲',
+                'description'  => '企業講師進行一對一模擬面試，突然在白板上寫下一個經典遞迴與資料庫交易隔離層級問題，請你現場解釋。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'late',
+                'options'      => [
+                    [
+                        'content'           => '硬著頭皮在白板前苦思十分鐘，一步步推導出遞迴與交易隔離層級解答',
+                        'required_class'    => null,
+                        'code_power_change' => 9,
+                        'san_change'        => -7,
+                        'liver_change'      => -2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '在面試官銳利眼神下腦力全開非常高壓，但你的邏輯表現贏得了認可！',
+                    ],
+                    [
+                        'content'           => '坦然笑說這題回去會再深入研究，順勢把話題轉向自己最熟的專題功能',
+                        'required_class'    => null,
+                        'code_power_change' => 3,
+                        'san_change'        => 4,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '懂得揚長避短不硬撐，氣氛反而變得輕鬆愉快。',
+                    ],
+                    [
+                        'content'           => '【輪班星人倖存者】面對企業講師的刻意施壓面不改色，從容微笑對答展現超強抗壓性',
+                        'required_class'    => 'survivor',
+                        'code_power_change' => 7,
+                        'san_change'        => 6,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '連百人投訴現場都挺過來的你，白板面試根本無法動搖你的心理防線！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 41,
+                'title'        => 'Demo 前夕的資料庫髒資料清理',
+                'description'  => '測試期間大家在資料庫塞了一堆「測試123」、「asdfgh」、「罵髒話測試」的假帳號，差點忘記在正式展示前清空。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'late',
+                'options'      => [
+                    [
+                        'content'           => '重新執行資料庫重置並手寫一支貼近真實商業情境的龐大種子資料腳本',
+                        'required_class'    => null,
+                        'code_power_change' => 7,
+                        'san_change'        => -5,
+                        'liver_change'      => -1,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '寫假資料塞滿幾十張關聯表非常繁瑣，但展示畫面看起來無比真實！',
+                    ],
+                    [
+                        'content'           => '手動進 phpMyAdmin 把罵髒話的測試帳號刪掉，其餘將就著用',
+                        'required_class'    => null,
+                        'code_power_change' => 2,
+                        'san_change'        => 3,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '五分鐘搞定收工，只要不出現奇怪字眼就好！',
+                    ],
+                    [
+                        'content'           => '【轉職初心勇者】發揮說故事創意，為展示帳號設計了一套生動有趣的完整使用情境劇本',
+                        'required_class'    => 'beginner',
+                        'code_power_change' => 6,
+                        'san_change'        => 4,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '有溫度的示範數據讓整個專題活了起來，展示效果滿分！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 42,
+                'title'        => '作品集網站效能 Lighthouse 跑分優化',
+                'description'  => '用 Chrome Lighthouse 檢測個人作品集網站，效能分數只有 48 分，原因是一堆未壓縮的 PNG 大圖拖垮載入速度。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'late',
+                'options'      => [
+                    [
+                        'content'           => '逐一壓縮圖片、拆分 CSS 與 JS 並調整快取標頭，硬把分數刷上 95 分',
+                        'required_class'    => null,
+                        'code_power_change' => 8,
+                        'san_change'        => -5,
+                        'liver_change'      => -1,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '為了那幾分反覆重跑檢測工具讓人眼花撩亂，但綠油油的分數超有成就感！',
+                    ],
+                    [
+                        'content'           => '只要手機打開不會卡頓就不理會跑分數字，早點回家休息',
+                        'required_class'    => null,
+                        'code_power_change' => 2,
+                        'san_change'        => 5,
+                        'liver_change'      => 2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '不被跑分數字綁架，保持充足睡眠迎接結訓週！',
+                    ],
+                    [
+                        'content'           => '【滿級重練大佬】設定好靜態資源快取策略、程式碼分割與骨架屏載入，直接刷出 99 分滿分',
+                        'required_class'    => 'veteran',
+                        'code_power_change' => 10,
+                        'san_change'        => 2,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '綠油油的四個滿分圓圈亮起，旁邊偷看的同學下巴差點掉下來！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 43,
+                'title'        => '求職網站投遞海嘯',
+                'description'  => '打開 104 與 CakeResume 看到上百個後端與全端職缺，你正猶豫要採「海投戰術」還是「針對每家公司客製化履歷」。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'late',
+                'options'      => [
+                    [
+                        'content'           => '精選 15 家心儀企業，針對每家公司產品逐一客製化履歷與求職信寫到深夜',
+                        'required_class'    => null,
+                        'code_power_change' => 6,
+                        'san_change'        => -7,
+                        'liver_change'      => -3,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '每份履歷都傾注心血非常耗神，但高品質投遞很快就帶來了面試邀約！',
+                    ],
+                    [
+                        'content'           => '開啟一鍵應徵海投模式，投完就去吃頓大餐放鬆心情',
+                        'required_class'    => null,
+                        'code_power_change' => 1,
+                        'san_change'        => 6,
+                        'liver_change'      => 1,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '先把履歷撒出去再說，心情輕鬆無負擔！',
+                    ],
+                    [
+                        'content'           => '【優化畢業生】善用過去累積的業界人脈與獵頭管道精準內推，直接跳過海投履歷海',
+                        'required_class'    => 'graduate',
+                        'code_power_change' => 5,
+                        'san_change'        => 6,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '社會歷練與人脈網發揮關鍵作用，第一週就收到好幾家優質企業的面試邀請！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 44,
+                'title'        => '專題功能取捨的最後通牒',
+                'description'  => '距離結訓 Demo 只剩四天，還有兩個次要功能沒寫完，繼續硬趕可能會把現有穩定的主流程改壞。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'late',
+                'options'      => [
+                    [
+                        'content'           => '不甘心放棄，連續兩晚熬夜硬把剩餘兩個次要功能全部趕工寫完',
+                        'required_class'    => null,
+                        'code_power_change' => 9,
+                        'san_change'        => -9,
+                        'liver_change'      => -8,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '功能全數到齊了，但你的精神與肝指數也逼近臨界點！',
+                    ],
+                    [
+                        'content'           => '果斷砍掉次要功能並把入口按鈕隱藏，安心準時下班養精蓄銳',
+                        'required_class'    => null,
+                        'code_power_change' => 3,
+                        'san_change'        => 6,
+                        'liver_change'      => 3,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '「少即是多」的決定讓系統穩定無比，你的身心也獲得充分休息。',
+                    ],
+                    [
+                        'content'           => '【優化畢業生】把未完成功能漂亮包裝成「二期迭代 Roadmap」，在簡報中展現產品商業格局',
+                        'required_class'    => 'graduate',
+                        'code_power_change' => 5,
+                        'san_change'        => 6,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '曾經在企業開過無數次產品會議的你，輕鬆把開發缺口轉化成亮點！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 45,
+                'title'        => 'GitHub Readme 與專案文件補完',
+                'description'  => '面試官建議每個作品集 Repo 都該有完整的架構圖、安裝步驟與 Demo 截圖，但寫文件實在很耗時間。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'late',
+                'options'      => [
+                    [
+                        'content'           => '花整個晚上繪製系統架構圖、ER Model 與詳細的本地部署教學文件',
+                        'required_class'    => null,
+                        'code_power_change' => 7,
+                        'san_change'        => -5,
+                        'liver_change'      => -2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '寫文件比寫程式還讓人疲憊，但完整的 GitHub 門面讓面試官讚不絕口。',
+                    ],
+                    [
+                        'content'           => '簡單貼上幾張首頁截圖與專案名稱就草草了事，留時間練習口頭報告',
+                        'required_class'    => null,
+                        'code_power_change' => 2,
+                        'san_change'        => 4,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '把時間花在刀口上，輕鬆完成基本交差。',
+                    ],
+                    [
+                        'content'           => '【轉職初心勇者】錄製一段流暢的操作 GIF 動圖並寫下親切易懂的使用指南，讓非技術人資也秒懂',
+                        'required_class'    => 'beginner',
+                        'code_power_change' => 6,
+                        'san_change'        => 4,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '換位思考的貼心文件讓你的 GitHub 專案在眾多純文字 Repo 中脫穎而出！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 46,
+                'title'        => '同儕之間的面試焦慮蔓延',
+                'description'  => '班上已經有兩位同學提前拿到錄取通知，教室裡開始瀰漫著一股焦慮與比較的低氣壓。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'late',
+                'options'      => [
+                    [
+                        'content'           => '看到別人上岸焦慮到失眠，半夜爬起來瘋狂刷題與修改作品集',
+                        'required_class'    => null,
+                        'code_power_change' => 7,
+                        'san_change'        => -8,
+                        'liver_change'      => -5,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '焦慮驅使下實力雖然提升了，但精神緊繃到快要窒息。',
+                    ],
+                    [
+                        'content'           => '關掉求職網站與班群通知，去運動流汗並早早入睡調整心態',
+                        'required_class'    => null,
+                        'code_power_change' => 0,
+                        'san_change'        => 8,
+                        'liver_change'      => 4,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '穩住自己的呼吸與節奏，理智與健康都大幅回血！',
+                    ],
+                    [
+                        'content'           => '【輪班星人倖存者】笑看眼前的求職焦慮：「只要準時下班不用輪大夜，每一份工程師工作都是天堂！」',
+                        'required_class'    => 'survivor',
+                        'code_power_change' => 4,
+                        'san_change'        => 8,
+                        'liver_change'      => 2,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '超正向的倖存者心態感染了身邊同學，教室裡的低氣壓瞬間一掃而空！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 47,
+                'title'        => '現場網路斷線備案演練',
+                'description'  => '講師提醒 Demo 當天會議室 Wi-Fi 可能會被幾十台設備塞爆，要求每組必須準備好離線備案。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'late',
+                'options'      => [
+                    [
+                        'content'           => '在筆電本機端架設好完整的離線資料庫與本地伺服器備援環境',
+                        'required_class'    => null,
+                        'code_power_change' => 7,
+                        'san_change'        => -4,
+                        'liver_change'      => -1,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '反覆測試斷網情境雖然繁瑣，但雙重保險讓你心裡踏實許多。',
+                    ],
+                    [
+                        'content'           => '賭現場 Wi-Fi 一定沒問題，把時間拿來跟組員聊天打氣舒緩緊張',
+                        'required_class'    => null,
+                        'code_power_change' => 1,
+                        'san_change'        => 6,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '船到橋頭自然直，保持輕鬆心情最重要！',
+                    ],
+                    [
+                        'content'           => '【優化畢業生】準備好「雲端主線 + 本地備援 + 無剪輯操作影片」三層保險計畫，萬無一失',
+                        'required_class'    => 'graduate',
+                        'code_power_change' => 5,
+                        'san_change'        => 5,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '經歷過大風大浪的職場老鳥思維，確保正式 Demo 絕對不會開天窗！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 48,
+                'title'        => '薪資期望值填寫難題',
+                'description'  => '填寫企業履歷表的「期望待遇」欄位時，你不知道該保守填寫以求錄取，還是勇敢開出符合市場行情的數字。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'late',
+                'options'      => [
+                    [
+                        'content'           => '反覆研究各家公司財報與市場薪資落點，寫出詳盡的期望待遇分析表',
+                        'required_class'    => null,
+                        'code_power_change' => 4,
+                        'san_change'        => -4,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '精算薪資談判策略讓人有點燒腦，但開出的數字既有底氣又合理。',
+                    ],
+                    [
+                        'content'           => '直接填寫「依公司規定」，省去煩惱早點去吃晚餐',
+                        'required_class'    => null,
+                        'code_power_change' => 1,
+                        'san_change'        => 5,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '先求有再求好，完全不為數字內耗自己！',
+                    ],
+                    [
+                        'content'           => '【輪班星人倖存者】想起以前領血汗加班費的日子，底氣十足地開出對得起自己肝指數的理想薪資',
+                        'required_class'    => 'survivor',
+                        'code_power_change' => 3,
+                        'san_change'        => 7,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '看過職場最辛苦的一面後，你比任何人都更懂得替自己的價值談判！',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 49,
+                'title'        => '深夜最後一次全站壓力測試',
+                'description'  => '結訓前兩晚，全組約好在 Discord 語音連線，一起同時點擊網站所有按鈕進行最後的壓力測試。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'late',
+                'options'      => [
+                    [
+                        'content'           => '全組連線進行兩小時高強度破壞性測試，並連夜修完所有極端邊界 Bug',
+                        'required_class'    => null,
+                        'code_power_change' => 9,
+                        'san_change'        => -7,
+                        'liver_change'      => -4,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '修最後一刻的 Bug 讓人心跳加速、精神緊繃，但系統穩定度達到巔峰！',
+                    ],
+                    [
+                        'content'           => '簡單測試主流程沒問題就宣布解散，大家早點上床養精蓄銳',
+                        'required_class'    => null,
+                        'code_power_change' => 3,
+                        'san_change'        => 6,
+                        'liver_change'      => 3,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '充足的睡眠就是明天上台最好的狀態保證！',
+                    ],
+                    [
+                        'content'           => '【滿級重練大佬】順手跑了一輪自動化端對端測試腳本驗證核心流程，為專題掛上雙重保證',
+                        'required_class'    => 'veteran',
+                        'code_power_change' => 10,
+                        'san_change'        => 1,
+                        'liver_change'      => -1,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '全綠燈通過！你把測試報告截圖貼進組群，全組安心上床睡覺。',
+                    ],
+                ],
+            ],
+            [
+                'id'           => 50,
+                'title'        => '結訓前的教室大掃除與離情依依',
+                'description'  => '最後一週的下午，大家一邊整理使用三個月的座位、清除電腦裡的個人 Git 憑證，一邊回想這段爆肝卻充實的日子。',
+                'event_type'   => 'random',
+                'trigger_week' => null,
+                'phase'        => 'late',
+                'options'      => [
+                    [
+                        'content'           => '趁著最後一小時把這三個月的筆記與程式碼全部整理歸檔並上傳備份',
+                        'required_class'    => null,
+                        'code_power_change' => 5,
+                        'san_change'        => 2,
+                        'liver_change'      => 0,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '替自己的學習歷程畫下完美句點，帶著滿滿底氣邁向新職涯！',
+                    ],
+                    [
+                        'content'           => '徹底清除電腦憑證後，和全班同學拍照留念、約好晚上去聚餐慶祝結訓',
+                        'required_class'    => null,
+                        'code_power_change' => 1,
+                        'san_change'        => 10,
+                        'liver_change'      => 4,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '三個月的汗水與笑聲化作珍貴友誼，身心在歡笑中徹底治癒！',
+                    ],
+                    [
+                        'content'           => '【轉職初心勇者】把這 12 週從迷茫文商新鮮人蛻變成全端開發者的熱血故事寫成畢業感言',
+                        'required_class'    => 'beginner',
+                        'code_power_change' => 4,
+                        'san_change'        => 9,
+                        'liver_change'      => 3,
+                        'attendance_delta'  => 0,
+                        'result_text'       => '回首來時路，那份不顧一切闖進程式森林的勇氣，終於開出了最燦爛的花朵！',
+                    ],
+                ],
+            ],
+        ];
 
-        // ID: 2
-        $event2 = Event::create([
-            'title' => '期中專題進度檢核點',
-            'description' => '轉眼來到第6週，老師宣布今天進行期中專題進度發表。你的 GitHub repo 還只有 README，而隔壁組已經把前後端串起來了。',
-            'event_type' => 'main',
-            'trigger_week' => 6,
-            'phase' => null,
-        ]);
-        $event2->options()->createMany([
-            [
-                'content' => '熬夜趕出最小可行性產品（MVP），硬著頭皮上台',
-                'required_class' => null,
-                'code_power_change' => 8,
-                'san_change' => -6,
-                'liver_change' => -8,
-                'attendance_delta' => 0,
-                'result_text' => '雖然介面陽春，但核心功能成功跑通，獲得了老師的肯定。',
-            ],
-            [
-                'content' => '用精緻的 Figma 原型與架構圖撐場面，強調未來規劃',
-                'required_class' => null,
-                'code_power_change' => 3,
-                'san_change' => -3,
-                'liver_change' => -2,
-                'attendance_delta' => 0,
-                'result_text' => '老師笑著說你的簡報很漂亮，但提醒你該開始寫真正的程式了。',
-            ],
-            [
-                'content' => '【設計背景】用高質感 UI/UX 互動展示驚豔全場',
-                'required_class' => 'designer',
-                'code_power_change' => 5,
-                'san_change' => 4,
-                'liver_change' => -4,
-                'attendance_delta' => 0,
-                'result_text' => '視覺效果太強大，大家暫時忽略了後端還沒接上的事實。',
-            ],
-        ]);
+        foreach ($eventsData as $item) {
+            $options = $item['options'];
+            unset($item['options']);
 
-        // ID: 3
-        $event3 = Event::create([
-            'title' => '期末專題 Demo 最終戰',
-            'description' => '第12週結訓大魔王！台下坐著合作廠商與部門主管，投影機線已經插上你的筆電，準備進行 10 分鐘的實機展示與技術問答。',
-            'event_type' => 'main',
-            'trigger_week' => 12,
-            'phase' => null,
-        ]);
-        $event3->options()->createMany([
-            [
-                'content' => '自信演示所有核心功能並流暢回答技術問題',
-                'required_class' => null,
-                'code_power_change' => 10,
-                'san_change' => -5,
-                'liver_change' => -5,
-                'attendance_delta' => 0,
-                'result_text' => '台下廠商頻頻點頭做筆記，12週的努力在這一刻得到了回報！',
-            ],
-            [
-                'content' => '穩紮穩打展示基本流程，遇到難題誠實說明改進方向',
-                'required_class' => null,
-                'code_power_change' => 6,
-                'san_change' => 2,
-                'liver_change' => -2,
-                'attendance_delta' => 0,
-                'result_text' => '雖然沒有炫技，但誠懇與紮實的態度贏得了面試官的好感。',
-            ],
-        ]);
+            $event = Event::create($item);
 
-        // ==========================================
-        // 2. 緊急救援事件 (Rescue Events：數值過低時觸發) (共 1 則)
-        // ==========================================
-
-        // ID: 4
-        $event4 = Event::create([
-            'title' => '來自同儕與師長的緊急支援',
-            'description' => '你的狀態已經亮起紅燈，雙眼無神地盯著螢幕發呆。班導和隔壁組同學察覺不對勁，決定在午休時間把你拉出教室透透氣。',
-            'event_type' => 'rescue',
-            'trigger_week' => null,
-            'phase' => null,
-        ]);
-        $event4->options()->createMany([
-            [
-                'content' => '接受班導的心理輔導與熱咖啡，清空思緒重新出發',
-                'required_class' => null,
-                'code_power_change' => 0,
-                'san_change' => 15,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '聊完之後覺得沒那麼焦慮了，理智線成功接了回來。（理智值 +15）',
-            ],
-            [
-                'content' => '聽從同學建議趴在桌上徹底補眠一個午休',
-                'required_class' => null,
-                'code_power_change' => 0,
-                'san_change' => 0,
-                'liver_change' => 15,
-                'attendance_delta' => 0,
-                'result_text' => '睡飽之後感覺肝臟重新開機，眼前的程式碼也不再重影了。（健康值 +15）',
-            ],
-        ]);
-
-        // ==========================================
-        // 3. 隱藏招募事件 (Secret Events：條件達標觸發) (共 1 則)
-        // ==========================================
-
-        // ID: 5
-        $event5 = Event::create([
-            'title' => '神秘科技公司的提前內推邀請',
-            'description' => '你在 GitHub 上的專案與課堂表現引起了合作企業技術長的注意！HR 透過班導聯繫你，開出直接進入終面並提前發 Offer 的條件。',
-            'event_type' => 'secret',
-            'trigger_week' => null,
-            'phase' => null,
-        ]);
-        $event5->options()->createMany([
-            [
-                'content' => '接受提前招募邀請！直接簽約進入職場（立即結算隱藏結局）',
-                'required_class' => null,
-                'code_power_change' => 0,
-                'san_change' => 0,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '恭喜你提前拿到科技公司 Offer，正式解鎖隱藏結局【提前下車的科技新貴】！',
-            ],
-            [
-                'content' => '婉拒邀請，決定留到最後完成期末專題 Demo',
-                'required_class' => null,
-                'code_power_change' => 5,
-                'san_change' => 5,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '你選擇有始有終，這份自信讓你的技術實力與心態都更上一層樓。',
-            ],
-        ]);
-
-        // ==========================================
-        // 4. Early 階段隨機事件池 (第 1～4 週) (共 15 則)
-        // ==========================================
-
-        // ID: 6
-        $event6 = Event::create([
-            'title' => '開發環境安裝地獄',
-            'description' => '第一堂實作課，老師要大家安裝 XAMPP、VS Code 與 Git。你的共用電腦權限被鎖死，環境變數怎麼設都報錯。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'early',
-        ]);
-        $event6->options()->createMany([
-            [
-                'content' => '自己查官方文件並研究系統權限，徹底搞懂環境設定',
-                'required_class' => null,
-                'code_power_change' => 6,
-                'san_change' => -5,
-                'liver_change' => -3,
-                'attendance_delta' => 0,
-                'result_text' => '花了一整個下午終於設定完成，對系統底層邏輯更熟悉了。',
-            ],
-            [
-                'content' => '直接舉手請老師過來幫忙遠端排解',
-                'required_class' => null,
-                'code_power_change' => 2,
-                'san_change' => 3,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '老師三兩下就解決了問題，省下了大量折騰的時間。',
-            ],
-        ]);
-
-        // ID: 7
-        $event7 = Event::create([
-            'title' => 'CSS 置中大挑戰',
-            'description' => '切版作業要求把一個彈出視窗完美水平垂直置中，你試了 margin: auto、position: absolute 卻還是歪在左上角。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'early',
-        ]);
-        $event7->options()->createMany([
-            [
-                'content' => '徹底研究 Flexbox 與 Grid 排版原理並重寫結構',
-                'required_class' => null,
-                'code_power_change' => 6,
-                'san_change' => -4,
-                'liver_change' => -3,
-                'attendance_delta' => 0,
-                'result_text' => '終於掌握了現代 CSS 排版精髓，以後再也不怕置中了。',
-            ],
-            [
-                'content' => '直接狂加 `<br>` 和 `margin-top: 237px` 硬調到看起來置中',
-                'required_class' => null,
-                'code_power_change' => -2,
-                'san_change' => 5,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '雖然換個螢幕就會跑版，但至少現在眼前看起來很完美。',
-            ],
-            [
-                'content' => '【設計背景】運用盒模型概念快速完成精準像素級排版',
-                'required_class' => 'designer',
-                'code_power_change' => 7,
-                'san_change' => 3,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '版面結構對你來說就像呼吸一樣自然，還順便幫鄰座調好了版面。',
-            ],
-        ]);
-
-        // ID: 8
-        $event8 = Event::create([
-            'title' => '職訓局便當的神秘菜色',
-            'description' => '中午團訂便當送到了，打開盒蓋看到傳說中的「三色豆炒螢光咖哩」，全班陷入一陣詭異的沉默。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'early',
-        ]);
-        $event8->options()->createMany([
-            [
-                'content' => '捏著鼻子把便當吃完，省錢又補充熱量',
-                'required_class' => null,
-                'code_power_change' => 0,
-                'san_change' => -5,
-                'liver_change' => 4,
-                'attendance_delta' => 0,
-                'result_text' => '胃是填飽了，但靈魂彷彿被三色豆吸走了一半。',
-            ],
-            [
-                'content' => '果斷放棄便當，衝去外面買喜歡吃的健康餐與手搖飲',
-                'required_class' => null,
-                'code_power_change' => 0,
-                'san_change' => 6,
-                'liver_change' => 2,
-                'attendance_delta' => 0,
-                'result_text' => '美食治癒了心靈，下午寫程式更有動力了！',
-            ],
-        ]);
-
-        // ID: 9
-        $event9 = Event::create([
-            'title' => 'JavaScript 非同步的背叛',
-            'description' => '你寫了一段 fetch 抓資料，結果 console.log 永遠印出 undefined 或 Promise {<pending>}，完全搞不懂執行順序。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'early',
-        ]);
-        $event9->options()->createMany([
-            [
-                'content' => '把 Event Loop 與 async/await 觀念重新畫圖釐清',
-                'required_class' => null,
-                'code_power_change' => 7,
-                'san_change' => -6,
-                'liver_change' => -4,
-                'attendance_delta' => 0,
-                'result_text' => '雖然腦細胞死了一大片，但你終於理解 JavaScript 的非同步機制了。',
-            ],
-            [
-                'content' => '先用 `setTimeout(..., 1000)` 硬等一秒再印出來',
-                'required_class' => null,
-                'code_power_change' => -2,
-                'san_change' => 4,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '程式奇蹟似地跑出結果了，但埋下了一顆不定時炸彈。',
-            ],
-        ]);
-
-        // ID: 10
-        $event10 = Event::create([
-            'title' => 'Git 第一次推上雲端就出事',
-            'description' => '下課前要把作業 push 到 GitHub，結果終端機跳出整排紅字 rejected (non-fast-forward)，你緊張到不敢按任何鍵。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'early',
-        ]);
-        $event10->options()->createMany([
-            [
-                'content' => '冷靜閱讀錯誤訊息，使用 `git pull --rebase` 完美整合',
-                'required_class' => null,
-                'code_power_change' => 6,
-                'san_change' => -3,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '成功解決版本衝突，你對 Git 指令不再感到恐懼。',
-            ],
-            [
-                'content' => '直接把整個資料夾備份出來，重新 `git clone` 一份覆蓋上去',
-                'required_class' => null,
-                'code_power_change' => 1,
-                'san_change' => 4,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '簡單粗暴但有效，只要沒有人發現就沒事。',
-            ],
-        ]);
-
-        // ID: 11
-        $event11 = Event::create([
-            'title' => '教室冷氣溫度大戰',
-            'description' => '坐在出風口下的同學冷到穿羽絨衣，坐在角落的同學熱到滿頭大汗，遙控器就放在講台桌邊。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'early',
-        ]);
-        $event11->options()->createMany([
-            [
-                'content' => '主動起身幫大家把冷氣調成舒適的 25 度送風',
-                'required_class' => null,
-                'code_power_change' => 0,
-                'san_change' => 5,
-                'liver_change' => 3,
-                'attendance_delta' => 0,
-                'result_text' => '全班投以感激的眼神，教室氣氛變得非常融洽。',
-            ],
-            [
-                'content' => '默默穿上外套繼續專心寫今天的練習題',
-                'required_class' => null,
-                'code_power_change' => 4,
-                'san_change' => -2,
-                'liver_change' => -2,
-                'attendance_delta' => 0,
-                'result_text' => '不受外界干擾，多完成了兩個額外練習題。',
-            ],
-        ]);
-
-        // ID: 12
-        $event12 = Event::create([
-            'title' => 'RWD 響應式版面崩壞',
-            'description' => '在 1920px 螢幕上看起來像藝術品的網頁，一按 F12 切成 768px 手機版，圖片直接把文字擠出螢幕外。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'early',
-        ]);
-        $event12->options()->createMany([
-            [
-                'content' => '逐一檢查 Media Query 斷點並調整圖片比例',
-                'required_class' => null,
-                'code_power_change' => 6,
-                'san_change' => -4,
-                'liver_change' => -3,
-                'attendance_delta' => 0,
-                'result_text' => '從手機到桌機都能完美自適應，成就感滿滿。',
-            ],
-            [
-                'content' => '加上 `overflow-x: hidden` 把超出螢幕的東西全部藏起來',
-                'required_class' => null,
-                'code_power_change' => -2,
-                'san_change' => 4,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '眼不見為淨，水平捲軸確實消失了。',
-            ],
-        ]);
-
-        // ID: 13
-        $event13 = Event::create([
-            'title' => '老師的隨機點名抽問',
-            'description' => '下午兩點剛吃飽最想睡的時候，老師突然停下簡報：「來，第 14 號同學，解釋一下什麼是閉包（Closure）。」',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'early',
-        ]);
-        $event13->options()->createMany([
-            [
-                'content' => '硬著頭皮用自己的話回答出核心概念',
-                'required_class' => null,
-                'code_power_change' => 5,
-                'san_change' => -4,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '雖然回答得有點結巴，但重點都有講到，瞬間睡意全消。',
-            ],
-            [
-                'content' => '假裝麥克風或電腦當機，趁機偷瞄筆記再回答',
-                'required_class' => null,
-                'code_power_change' => 2,
-                'san_change' => 2,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '驚險過關！心臟差點跳出來。',
-            ],
-            [
-                'content' => '【跨領域轉職】發揮過去簡報溝通經驗，有條理地舉例說明',
-                'required_class' => 'career_changer',
-                'code_power_change' => 6,
-                'san_change' => 4,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '口條太清晰，連老師都稱讚你的表達能力非常適合當工程師。',
-            ],
-        ]);
-
-        // ID: 14
-        $event14 = Event::create([
-            'title' => '共用電腦的神秘遺產',
-            'description' => '早上開機打開瀏覽器，發現昨天晚班的學員沒登出 GitHub，甚至連個人履歷草稿都留在桌面上。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'early',
-        ]);
-        $event14->options()->createMany([
-            [
-                'content' => '幫他把所有帳號登出並清理桌面，提醒自己下課也要清',
-                'required_class' => null,
-                'code_power_change' => 2,
-                'san_change' => 5,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '日行一善！順便養成了嚴謹的資安好習慣。',
-            ],
-            [
-                'content' => '好奇偷看了一下對方的履歷經歷，發現對方竟然是前輩',
-                'required_class' => null,
-                'code_power_change' => 3,
-                'san_change' => -4,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '看到別人的經歷後突然覺得自己還要更努力才行。',
-            ],
-        ]);
-
-        // ID: 15
-        $event15 = Event::create([
-            'title' => 'Bootstrap 樣式覆蓋大戰',
-            'description' => '你想改掉按鈕預設的藍色，結果寫了 CSS 卻完全沒反應，開開發者工具才發現被 Bootstrap 的權重死死壓住。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'early',
-        ]);
-        $event15->options()->createMany([
-            [
-                'content' => '改用 CSS `:root` 自訂變數與正確選擇器權重覆蓋樣式',
-                'required_class' => null,
-                'code_power_change' => 6,
-                'san_change' => -3,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '程式碼變得乾淨又好維護，連老師都誇獎你的 CSS 架構。',
-            ],
-            [
-                'content' => '在所有屬性後面狂加 `!important` 強制覆蓋',
-                'required_class' => null,
-                'code_power_change' => -3,
-                'san_change' => 5,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '按鈕顏色瞬間變了，但整個樣式表變得難以維護。',
-            ],
-        ]);
-
-        // ID: 16
-        $event16 = Event::create([
-            'title' => '課後留校自習的誘惑',
-            'description' => '五點下課鐘響，班導宣布教室開放自習到晚上八點，有幾位捲王同學已經拿出能量飲料準備開戰。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'early',
-        ]);
-        $event16->options()->createMany([
-            [
-                'content' => '留下來跟著大家一起自習兩小時，把今日進度徹底消化',
-                'required_class' => null,
-                'code_power_change' => 7,
-                'san_change' => -4,
-                'liver_change' => -5,
-                'attendance_delta' => 0,
-                'result_text' => '晚上八點走出教室時雖然很累，但感覺實力明顯提升。',
-            ],
-            [
-                'content' => '準時五點打卡下課回家運動休息，保持規律作息',
-                'required_class' => null,
-                'code_power_change' => 0,
-                'san_change' => 6,
-                'liver_change' => 6,
-                'attendance_delta' => 0,
-                'result_text' => '充分休息是為了走更長遠的路，身心狀態恢復極佳！',
-            ],
-        ]);
-
-        // ID: 17
-        $event17 = Event::create([
-            'title' => 'Regex 正規表達式天書',
-            'description' => '表單驗證作業要求檢查 Email 與台灣手機格式，你看著網路上複製來的 `/^[a-zA-Z0-9._-]+@.../` 陷入沉思。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'early',
-        ]);
-        $event17->options()->createMany([
-            [
-                'content' => '打開 Regex101 網站逐字拆解語法規則，寫出精準驗證',
-                'required_class' => null,
-                'code_power_change' => 6,
-                'san_change' => -5,
-                'liver_change' => -2,
-                'attendance_delta' => 0,
-                'result_text' => '終於看懂這串天書在寫什麼了，邏輯思維更上一層樓。',
-            ],
-            [
-                'content' => '直接請 AI 幫忙生成並測試幾個常見案例就交差',
-                'required_class' => null,
-                'code_power_change' => 2,
-                'san_change' => 4,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '快速完成作業，省下來的時間剛好可以喝杯茶。',
-            ],
-        ]);
-
-        // ID: 18
-        $event18 = Event::create([
-            'title' => '組隊分組的暗潮洶湧',
-            'description' => '專題分組時間到了！大家表面上客氣微笑，私底下都在瘋狂觀察誰是隱藏大神、誰是免費仔。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'early',
-        ]);
-        $event18->options()->createMany([
-            [
-                'content' => '主動邀請技術力不錯且好溝通的同學一起組隊',
-                'required_class' => null,
-                'code_power_change' => 4,
-                'san_change' => 4,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '成功組成了夢幻小隊，對接下來的專題充滿信心！',
-            ],
-            [
-                'content' => '佛系等待老師隨機分配，順便照顧進度較慢的同學',
-                'required_class' => null,
-                'code_power_change' => 5,
-                'san_change' => -5,
-                'liver_change' => -3,
-                'attendance_delta' => 0,
-                'result_text' => '你自動成為組內的技術擔當，雖然累但成長速度飛快。',
-            ],
-        ]);
-
-        // ID: 19
-        $event19 = Event::create([
-            'title' => '忘記簽退的行政危機',
-            'description' => '昨天趕著搭公車回家忘記按指紋機簽退，早上系統跳出異常出勤通知，行政人員把你叫到辦公室。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'early',
-        ]);
-        $event19->options()->createMany([
-            [
-                'content' => '誠懇向行政人員說明情況並填寫異常補登單',
-                'required_class' => null,
-                'code_power_change' => 0,
-                'san_change' => -3,
-                'liver_change' => 0,
-                'attendance_delta' => 1,
-                'result_text' => '行政人員幫你銷掉了大半時數，但仍象徵性記了 1 小時異常紀錄。',
-            ],
-            [
-                'content' => '調出昨日教室監控與 Git 最後提交時間證明自己準時離開',
-                'required_class' => null,
-                'code_power_change' => 2,
-                'san_change' => -4,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '證據確鑿！成功免除任何異常時數紀錄。',
-            ],
-        ]);
-
-        // ID: 20
-        $event20 = Event::create([
-            'title' => '第一週小考成績公布',
-            'description' => '基礎語法測驗成績發下來了，你的分數剛好卡在及格邊緣，看著旁邊滿分的同學感到一陣焦慮。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'early',
-        ]);
-        $event20->options()->createMany([
-            [
-                'content' => '把錯題整理成筆記並重新手寫一遍程式碼',
-                'required_class' => null,
-                'code_power_change' => 6,
-                'san_change' => -3,
-                'liver_change' => -2,
-                'attendance_delta' => 0,
-                'result_text' => '把盲點全部補齊了，基礎變得更加穩固。',
-            ],
-            [
-                'content' => '安慰自己考試不代表一切，下課去買塊雞排犒賞自己',
-                'required_class' => null,
-                'code_power_change' => 0,
-                'san_change' => 6,
-                'liver_change' => -2,
-                'attendance_delta' => 0,
-                'result_text' => '心情好多了，但高熱量食物讓身體稍微有點負擔。',
-            ],
-        ]);
-
-        // ==========================================
-        // 5. Midterm 階段隨機事件池 (第 5～9 週) (共 17 則)
-        // ==========================================
-
-        // ID: 21
-        $event21 = Event::create([
-            'title' => '資料庫關聯正規化地獄',
-            'description' => '設計專題資料庫時，組員堅持把所有資料塞進同一張大表裡，你試圖解釋一對多與外鍵關聯卻溝通無效。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'midterm',
-        ]);
-        $event21->options()->createMany([
-            [
-                'content' => '耐心畫出 ER Diagram，說服組員進行資料表拆解與正規化',
-                'required_class' => null,
-                'code_power_change' => 7,
-                'san_change' => -5,
-                'liver_change' => -2,
-                'attendance_delta' => 0,
-                'result_text' => '組員終於看懂了關聯架構，後續寫查詢語法順暢了十倍。',
-            ],
-            [
-                'content' => '妥協先用單張大表開發，免得花太多時間在爭論上',
-                'required_class' => null,
-                'code_power_change' => -2,
-                'san_change' => 4,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '暫時維持了團隊和平，但資料重複問題在後期讓人頭痛。',
-            ],
-        ]);
-
-        // ID: 22
-        $event22 = Event::create([
-            'title' => 'Git Merge Conflict 災難',
-            'description' => '組員把所有程式碼都寫在同一個 `index.html` 裡並直接推上 main 分支，你的畫面瞬間出現上百行 `<<<<<<< HEAD`。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'midterm',
-        ]);
-        $event22->options()->createMany([
-            [
-                'content' => '逐行比對程式碼解決衝突，並制定團隊 Git 分支規範',
-                'required_class' => null,
-                'code_power_change' => 7,
-                'san_change' => -6,
-                'liver_change' => -4,
-                'attendance_delta' => 0,
-                'result_text' => '花了一整晚修好專案，從此全組都學會了開 Feature Branch。',
-            ],
-            [
-                'content' => '直接 `git push --force` 覆蓋掉組員的程式碼再叫他重寫',
-                'required_class' => null,
-                'code_power_change' => 2,
-                'san_change' => -7,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '你的進度保住了，但組員看你的眼神充滿了殺氣。',
-            ],
-        ]);
-
-        // ID: 23
-        $event23 = Event::create([
-            'title' => '政府 OpenData API 突然掛點',
-            'description' => '專題串接的開放資料平台在展示前夕突然回傳 503 Service Unavailable，你們的圖表瞬間變成一片空白。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'midterm',
-        ]);
-        $event23->options()->createMany([
-            [
-                'content' => '立即撰寫 Local JSON 備援機制與錯誤例外處理（Try-Catch）',
-                'required_class' => null,
-                'code_power_change' => 8,
-                'san_change' => -4,
-                'liver_change' => -3,
-                'attendance_delta' => 0,
-                'result_text' => '系統具備了高可用性，外部 API 掛掉也能無縫切換本地資料！',
-            ],
-            [
-                'content' => '在畫面上放一張「系統維護中」的可愛迷因圖等政府修好',
-                'required_class' => null,
-                'code_power_change' => 0,
-                'san_change' => 5,
-                'liver_change' => 2,
-                'attendance_delta' => 0,
-                'result_text' => '幽默化解危機，大家趁機休息了一下午。',
-            ],
-        ]);
-
-        // ID: 24
-        $event24 = Event::create([
-            'title' => 'CORS 跨域請求封鎖',
-            'description' => '前端呼叫後端 API 時，Console 跳出經典紅字 `Access to fetch has been blocked by CORS policy`，前後端開始互相甩鍋。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'midterm',
-        ]);
-        $event24->options()->createMany([
-            [
-                'content' => '研究 HTTP Header 機制，在後端正確設定 `Access-Control-Allow-Origin`',
-                'required_class' => null,
-                'code_power_change' => 7,
-                'san_change' => -4,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '前後端成功握手言和，API 資料順利呈現在畫面上！',
-            ],
-            [
-                'content' => '裝一個瀏覽器擴充套件強制關閉 CORS 檢查先求能動',
-                'required_class' => null,
-                'code_power_change' => -2,
-                'san_change' => 4,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '在自己電腦上能跑了，但換台電腦演示就會直接爆炸。',
-            ],
-        ]);
-
-        // ID: 25
-        $event25 = Event::create([
-            'title' => 'SQL 忘記下 WHERE 條件',
-            'description' => '測試刪除功能時手滑按太快，一瞬間把測試資料庫裡整張 `users` 表的 500 筆假資料全部清空。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'midterm',
-        ]);
-        $event25->options()->createMany([
-            [
-                'content' => '趕緊寫 Laravel Seeder 與 Factory 自動生成 500 筆更真實的假資料',
-                'required_class' => null,
-                'code_power_change' => 7,
-                'san_change' => -4,
-                'liver_change' => -3,
-                'attendance_delta' => 0,
-                'result_text' => '因禍得福！學會了自動化資料填充，以後測試方便多了。',
-            ],
-            [
-                'content' => '手忙腳亂地手動一筆一筆重新輸入幾十筆測試資料',
-                'required_class' => null,
-                'code_power_change' => 1,
-                'san_change' => -6,
-                'liver_change' => -3,
-                'attendance_delta' => 0,
-                'result_text' => '花了兩個小時終於補回基本資料，手指按到快抽筋。',
-            ],
-        ]);
-
-        // ID: 26
-        $event26 = Event::create([
-            'title' => 'Laravel Migration 遷移卡死',
-            'description' => '執行 `php artisan migrate` 時報錯 `Foreign key constraint is incorrectly formed`，整組卡在建表步驟動彈不得。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'midterm',
-        ]);
-        $event26->options()->createMany([
-            [
-                'content' => '檢查欄位型別（unsignedBigInteger）與建立順序，成功執行遷移',
-                'required_class' => null,
-                'code_power_change' => 7,
-                'san_change' => -4,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '對關聯式資料庫的約束條件有了更深刻的理解。',
-            ],
-            [
-                'content' => '把所有外鍵約束全部刪掉，改成在程式碼裡自己手動對照 ID',
-                'required_class' => null,
-                'code_power_change' => -2,
-                'san_change' => 3,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '雖然順利建表了，但資料庫失去了完整性保護。',
-            ],
-        ]);
-
-        // ID: 27
-        $event27 = Event::create([
-            'title' => '組員突然人間蒸發',
-            'description' => '負責切版與前端互動的組員連續兩天沒來上課，LINE 訊息不讀不回，而明天就要交階段性進度了。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'midterm',
-        ]);
-        $event27->options()->createMany([
-            [
-                'content' => '一肩扛起前端切版進度，連夜把核心頁面補齊',
-                'required_class' => null,
-                'code_power_change' => 8,
-                'san_change' => -6,
-                'liver_change' => -7,
-                'attendance_delta' => 0,
-                'result_text' => '你一個人活成了一支隊伍，全棧能力暴增，但肝臟在哀嚎。',
-            ],
-            [
-                'content' => '立即向班導回報並重新調整專案範圍，砍掉非必要頁面',
-                'required_class' => null,
-                'code_power_change' => 3,
-                'san_change' => 2,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '及時止損！確保核心功能在死線前能如期交付。',
-            ],
-            [
-                'content' => '【跨領域轉職】展現專案管理手腕，重新分配剩餘組員任務並建立追蹤表',
-                'required_class' => 'career_changer',
-                'code_power_change' => 5,
-                'san_change' => 3,
-                'liver_change' => -2,
-                'attendance_delta' => 0,
-                'result_text' => '團隊瞬間找回節奏，大家對你的領導協調能力佩服得五體投地。',
-            ],
-        ]);
-
-        // ID: 28
-        $event28 = Event::create([
-            'title' => '全班手搖飲團購時刻',
-            'description' => '週五下午課程特別沉悶，班長發起手搖飲團購，大家紛紛在表單上狂點全糖珍奶來拯救低迷的理智線。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'midterm',
-        ]);
-        $event28->options()->createMany([
-            [
-                'content' => '跟著點一杯全糖珍珠奶茶，享受短暫的快樂多巴胺',
-                'required_class' => null,
-                'code_power_change' => 0,
-                'san_change' => 7,
-                'liver_change' => -4,
-                'attendance_delta' => 0,
-                'result_text' => '糖分拯救了瀕臨崩潰的理智，但體重與肝指數稍微抗議了一下。',
-            ],
-            [
-                'content' => '點無糖綠茶並趁機跟同學交流各自專題遇到的技術難題',
-                'required_class' => null,
-                'code_power_change' => 4,
-                'san_change' => 3,
-                'liver_change' => 2,
-                'attendance_delta' => 0,
-                'result_text' => '身心清爽，還意外從別組學到了一個超實用的除錯技巧。',
-            ],
-        ]);
-
-        // ID: 29
-        $event29 = Event::create([
-            'title' => '在本機跑得動，上機就壞掉',
-            'description' => '「奇怪，在我電腦上明明好好的啊！」這句工程師名言在你們組內響起，換到另一台電腦測試時版面全毀。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'midterm',
-        ]);
-        $event29->options()->createMany([
-            [
-                'content' => '逐一比對 PHP/Node 版本與 `.env` 環境設定檔，找出差異並寫入文件',
-                'required_class' => null,
-                'code_power_change' => 7,
-                'san_change' => -4,
-                'liver_change' => -2,
-                'attendance_delta' => 0,
-                'result_text' => '問題徹底解決！你寫的部署說明文件成為全組的救命聖經。',
-            ],
-            [
-                'content' => '直接把你的筆電貼上「Demo 專用機」標籤，堅持只用這台展示',
-                'required_class' => null,
-                'code_power_change' => 0,
-                'san_change' => 3,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '物理層面解決問題，但祈禱展示當天這台筆電千萬別當機。',
-            ],
-        ]);
-
-        // ID: 30
-        $event30 = Event::create([
-            'title' => '無限迴圈導致瀏覽器當機',
-            'description' => '你在 `useEffect` 或 `while` 迴圈裡寫錯終止條件，一存檔瀏覽器瞬間吃滿 100% 記憶體，整台電腦死當。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'midterm',
-        ]);
-        $event30->options()->createMany([
-            [
-                'content' => '重開機後加上依賴陣列與防抖（Debounce）機制，徹底優化效能',
-                'required_class' => null,
-                'code_power_change' => 7,
-                'san_change' => -4,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '網頁變得絲滑流暢，CPU 風扇終於安靜下來了。',
-            ],
-            [
-                'content' => '趁電腦重開機的五分鐘直接趴在桌上閉目養神',
-                'required_class' => null,
-                'code_power_change' => 0,
-                'san_change' => 4,
-                'liver_change' => 4,
-                'attendance_delta' => 0,
-                'result_text' => '因禍得福獲得了五分鐘的合法休息時間。',
-            ],
-        ]);
-
-        // ID: 31
-        $event31 = Event::create([
-            'title' => '需求臨時大轉彎',
-            'description' => '老師看過你們的專題雛形後提出建議：「這個功能太單調了，要不要加個即時聊天室或數據儀表板？」',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'midterm',
-        ]);
-        $event31->options()->createMany([
-            [
-                'content' => '評估技術可行性後，挑戰實作即時數據儀表板增加亮點',
-                'required_class' => null,
-                'code_power_change' => 8,
-                'san_change' => -5,
-                'liver_change' => -6,
-                'attendance_delta' => 0,
-                'result_text' => '專案質感瞬間提升一個檔次，但也付出了好幾個晚上的睡眠。',
-            ],
-            [
-                'content' => '禮貌感謝老師建議，並將其列入「二期擴充規劃」以保住現有進度',
-                'required_class' => null,
-                'code_power_change' => 3,
-                'san_change' => 4,
-                'liver_change' => 2,
-                'attendance_delta' => 0,
-                'result_text' => '成功守住開發範疇（Scope），團隊得以穩健推進。',
-            ],
-        ]);
-
-        // ID: 32
-        $event32 = Event::create([
-            'title' => '深夜 Debug 靈感爆發',
-            'description' => '凌晨一點躺在床上正要睡覺，腦中突然閃過白天卡了六小時的 Bug 解法，你掙扎著要不要爬起來開電腦。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'midterm',
-        ]);
-        $event32->options()->createMany([
-            [
-                'content' => '立刻跳下床開電腦驗證想法，成功解開困擾已久的 Bug',
-                'required_class' => null,
-                'code_power_change' => 8,
-                'san_change' => 4,
-                'liver_change' => -7,
-                'attendance_delta' => 0,
-                'result_text' => '看到畫面正常運作的瞬間爽感爆表，雖然隔天頂著超深黑眼圈。',
-            ],
-            [
-                'content' => '把靈感記在手機備忘錄裡，堅持睡飽八小時明天再戰',
-                'required_class' => null,
-                'code_power_change' => 4,
-                'san_change' => 3,
-                'liver_change' => 6,
-                'attendance_delta' => 0,
-                'result_text' => '隔天精神飽滿地照著備忘錄十分鐘就修好了 Bug，這才是永續開發！',
-            ],
-            [
-                'content' => '【夜貓子】凌晨一點正是大腦最清醒的黃金時段，順便重構了整個模組',
-                'required_class' => 'night_owl',
-                'code_power_change' => 9,
-                'san_change' => 5,
-                'liver_change' => -3,
-                'attendance_delta' => 0,
-                'result_text' => '深夜的寧靜讓你進入心流狀態，效率是白天的三倍！',
-            ],
-        ]);
-
-        // ID: 33
-        $event33 = Event::create([
-            'title' => 'PHP Session 與 Cookie 失靈',
-            'description' => '登入功能明明驗證成功了，跳轉頁面後卻又自動被踢回登入畫面，你盯著 `session_start()` 懷疑人生。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'midterm',
-        ]);
-        $event33->options()->createMany([
-            [
-                'content' => '追蹤請求標頭與 Cookie 網域設定，徹底搞懂狀態保持機制',
-                'required_class' => null,
-                'code_power_change' => 7,
-                'san_change' => -4,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '身分驗證流程終於滴水不漏，對 Web 安全機制更加了解。',
-            ],
-            [
-                'content' => '改用 `localStorage` 存一個 `isLogin = true` 先頂著用',
-                'required_class' => null,
-                'code_power_change' => -2,
-                'san_change' => 4,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '雖然前端一改就能繞過驗證，但至少頁面不會一直跳轉了。',
-            ],
-        ]);
-
-        // ID: 34
-        $event34 = Event::create([
-            'title' => 'AI 寫扣產生幻覺',
-            'description' => '你請 AI 幫忙重構一段複雜邏輯，它自信滿滿地給了一個看起來很專業、但實際上根本不存在的套件函式。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'midterm',
-        ]);
-        $event34->options()->createMany([
-            [
-                'content' => '翻閱官方原始碼文件找出正確寫法，並修正 AI 的錯誤',
-                'required_class' => null,
-                'code_power_change' => 7,
-                'san_change' => -3,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '你證明了人類工程師依然無法被 AI 取代！',
-            ],
-            [
-                'content' => '繼續跟 AI 吵架叫它重新生成十次，結果越改越壞',
-                'required_class' => null,
-                'code_power_change' => -3,
-                'san_change' => -6,
-                'liver_change' => -2,
-                'attendance_delta' => 0,
-                'result_text' => '浪費了兩小時在鬼打牆，理智值大幅下降。',
-            ],
-        ]);
-
-        // ID: 35
-        $event35 = Event::create([
-            'title' => '期中輔導與職涯面談',
-            'description' => '就業輔導員把你約到小房間，詢問你結訓後的求職方向、期望薪資以及目前的學習吸收狀況。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'midterm',
-        ]);
-        $event35->options()->createMany([
-            [
-                'content' => '認真分析自己的技術優勢並設定明確的目標職缺',
-                'required_class' => null,
-                'code_power_change' => 4,
-                'san_change' => 4,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '方向明確後焦慮感減輕了許多，對未來更有踏實感。',
-            ],
-            [
-                'content' => '坦言目前進度壓力很大，請求輔導員提供歷屆學長姐求職經驗',
-                'required_class' => null,
-                'code_power_change' => 2,
-                'san_change' => 6,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '聽完前輩的經驗分享後信心大增，原來大家都是這樣走過來的。',
-            ],
-        ]);
-
-        // ID: 36
-        $event36 = Event::create([
-            'title' => 'NPM / Composer 套件版本衝突',
-            'description' => '為了裝一個漂亮的圖表套件，你執行了安裝指令，結果連帶把原本正常的相依套件全部升級搞壞。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'midterm',
-        ]);
-        $event36->options()->createMany([
-            [
-                'content' => '使用 `git checkout` 還原鎖定檔（lockfile），並查明相容版本再安裝',
-                'required_class' => null,
-                'code_power_change' => 7,
-                'san_change' => -4,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '成功挽救專案環境，深刻體會到版本鎖定檔的重要性。',
-            ],
-            [
-                'content' => '直接刪除 `node_modules` 與 `vendor` 資料夾全部重裝一遍',
-                'required_class' => null,
-                'code_power_change' => 2,
-                'san_change' => -3,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '重裝治百病，等待下載的二十分鐘剛好去泡杯咖啡。',
-            ],
-        ]);
-
-        // ID: 37
-        $event37 = Event::create([
-            'title' => '教室網路突然斷線',
-            'description' => '正當全班都在查 StackOverflow 和推 Git 時，訓練中心對外網路突然斷線，大家被迫進行純離線盲寫。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'midterm',
-        ]);
-        $event37->options()->createMany([
-            [
-                'content' => '憑藉記憶與本地文件硬寫邏輯，意外發現自己基礎很紮實',
-                'required_class' => null,
-                'code_power_change' => 7,
-                'san_change' => -3,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '沒有網路也能寫扣，你對自己的技術實力刮目相看！',
-            ],
-            [
-                'content' => '趁機跟組員開線下白板會議，梳理接下來的頁面流程與分工',
-                'required_class' => null,
-                'code_power_change' => 3,
-                'san_change' => 5,
-                'liver_change' => 2,
-                'attendance_delta' => 0,
-                'result_text' => '沒有網路的干擾，團隊溝通效率反而達到了最高峰。',
-            ],
-        ]);
-
-        // ==========================================
-        // 6. Late 階段隨機事件池 (第 10～12 週) (共 13 則)
-        // ==========================================
-
-        // ID: 38
-        $event38 = Event::create([
-            'title' => '雲端伺服器部署大作戰',
-            'description' => '距離結訓只剩兩週，必須把專題部署到雲端主機上。面對 Linux 指令、Nginx 設定與 SSL 憑證，你感到頭皮發麻。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'late',
-        ]);
-        $event38->options()->createMany([
-            [
-                'content' => '一步步設定防火牆、反向代理與 HTTPS，成功讓網站正式上線',
-                'required_class' => null,
-                'code_power_change' => 8,
-                'san_change' => -5,
-                'liver_change' => -4,
-                'attendance_delta' => 0,
-                'result_text' => '看到專屬網址出現綠色鎖頭的那一刻，感覺自己已經是準工程師了！',
-            ],
-            [
-                'content' => '使用一鍵部署平台先快速把網站託管上去，把時間留給修 Bug',
-                'required_class' => null,
-                'code_power_change' => 4,
-                'san_change' => 3,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '高效率完成上線任務，省下了大量折騰伺服器的精力。',
-            ],
-            [
-                'content' => '【本科系】順手寫了自動化部署腳本並配置好資料庫自動備份',
-                'required_class' => 'cs_grad',
-                'code_power_change' => 9,
-                'san_change' => 2,
-                'liver_change' => -2,
-                'attendance_delta' => 0,
-                'result_text' => '連老師都跑來看你的部署架構，直呼已經達到業界 Junior 工程師水準。',
-            ],
-        ]);
-
-        // ID: 39
-        $event39 = Event::create([
-            'title' => '履歷自傳健檢被紅字洗版',
-            'description' => '職涯顧問發回你的履歷初稿，上面滿滿的批註：「不要寫流水帳」、「缺乏量化數據」、「專案亮點不夠突出」。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'late',
-        ]);
-        $event39->options()->createMany([
-            [
-                'content' => '虛心接受建議，將專題成果轉化為具體數據與問題解決案例',
-                'required_class' => null,
-                'code_power_change' => 5,
-                'san_change' => -4,
-                'liver_change' => -3,
-                'attendance_delta' => 0,
-                'result_text' => '改完後的履歷專業度暴增，連自己看了都想錄取自己！',
-            ],
-            [
-                'content' => '保留個人風格微調排版，不過度迎合制式模板',
-                'required_class' => null,
-                'code_power_change' => 2,
-                'san_change' => 4,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '維持了真實的自我介紹，心理負擔小了很多。',
-            ],
-        ]);
-
-        // ID: 40
-        $event40 = Event::create([
-            'title' => 'Demo 前夕發現嚴重資安漏洞',
-            'description' => '組員在測試時隨手在搜尋框輸入 `\' OR 1=1 --`，結果直接繞過權限看到後台所有機密資料。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'late',
-        ]);
-        $event40->options()->createMany([
-            [
-                'content' => '全面改用參數化查詢（Prepared Statements）與輸入驗證修補漏洞',
-                'required_class' => null,
-                'code_power_change' => 8,
-                'san_change' => -4,
-                'liver_change' => -3,
-                'attendance_delta' => 0,
-                'result_text' => '成功堵住資安大洞，面試時又多了一個超棒的資安實戰故事可講！',
-            ],
-            [
-                'content' => '在前端輸入框把單引號 `\'` 過濾掉，祈禱廠商測試時不會亂打字',
-                'required_class' => null,
-                'code_power_change' => -3,
-                'san_change' => 3,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '治標不治本的防禦，心裡總是毛毛的。',
-            ],
-        ]);
-
-        // ID: 41
-        $event41 = Event::create([
-            'title' => '模擬技術面試白板題',
-            'description' => '老師邀請業界工程師來進行模擬面試，考官一臉微笑地請你在白板上解釋專案架構並手寫一段演算法。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'late',
-        ]);
-        $event41->options()->createMany([
-            [
-                'content' => '冷靜邊寫邊講解思考脈絡，成功解出題目並分析時間複雜度',
-                'required_class' => null,
-                'code_power_change' => 8,
-                'san_change' => -5,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '考官對你的邏輯表達非常滿意，給了很高的評價！',
-            ],
-            [
-                'content' => '雖然沒完全寫出來，但誠實說明卡關點並請教考官提示',
-                'required_class' => null,
-                'code_power_change' => 4,
-                'san_change' => 2,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '考官讚賞你的溝通態度與學習潛力，給了許多寶貴建議。',
-            ],
-        ]);
-
-        // ID: 42
-        $event42 = Event::create([
-            'title' => '結訓前夕的離別與焦慮',
-            'description' => '看著倒數計時器只剩下幾天，教室裡瀰漫著既期待解脫、又害怕畢業即失業的複雜情緒。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'late',
-        ]);
-        $event42->options()->createMany([
-            [
-                'content' => '把焦慮轉化為動力，列出一張結訓前的最後衝刺檢查清單',
-                'required_class' => null,
-                'code_power_change' => 5,
-                'san_change' => 3,
-                'liver_change' => -2,
-                'attendance_delta' => 0,
-                'result_text' => '看著一項項被打勾的待辦事項，內心重新找回了掌控感。',
-            ],
-            [
-                'content' => '下課後約全組一起去吃頓好的聚餐，互相打氣紓壓',
-                'required_class' => null,
-                'code_power_change' => 0,
-                'san_change' => 8,
-                'liver_change' => 2,
-                'attendance_delta' => 0,
-                'result_text' => '革命情感讓人無比溫暖，大家約好結訓後也要保持聯絡！',
-            ],
-        ]);
-
-        // ID: 43
-        $event43 = Event::create([
-            'title' => '專題簡報 PPT 視覺大翻修',
-            'description' => '系統功能終於勉強跑通了，但簡報還是白底黑字。距離上台彩排只剩半天，必須決定要繼續修 Bug 還是美化簡報。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'late',
-        ]);
-        $event43->options()->createMany([
-            [
-                'content' => '優先確保核心功能穩定無 Bug，用簡潔清晰的結構做簡報',
-                'required_class' => null,
-                'code_power_change' => 6,
-                'san_change' => -2,
-                'liver_change' => -2,
-                'attendance_delta' => 0,
-                'result_text' => '功能穩如泰山，Demo 時完全沒有出任何意外。',
-            ],
-            [
-                'content' => '通宵把簡報視覺動畫做到極致，包裝出商業產品的質感',
-                'required_class' => null,
-                'code_power_change' => 3,
-                'san_change' => -4,
-                'liver_change' => -6,
-                'attendance_delta' => 0,
-                'result_text' => '視覺效果震撼全場，但你上台時差點站著睡著。',
-            ],
-        ]);
-
-        // ID: 44
-        $event44 = Event::create([
-            'title' => 'GitHub 綠點與作品集整理',
-            'description' => '為了讓面試官留下好印象，你決定花時間整理 GitHub README、補上系統架構圖與 Demo GIF 動畫。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'late',
-        ]);
-        $event44->options()->createMany([
-            [
-                'content' => '撰寫詳盡的技術文件、架構圖與測試帳號說明',
-                'required_class' => null,
-                'code_power_change' => 6,
-                'san_change' => -3,
-                'liver_change' => -2,
-                'attendance_delta' => 0,
-                'result_text' => '專業度滿分的作品集門面，讓看過 repo 的工程師印象深刻。',
-            ],
-            [
-                'content' => '簡單補上幾張截圖與線上網址，把時間留給刷面試題',
-                'required_class' => null,
-                'code_power_change' => 4,
-                'san_change' => 2,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '重點都有呈現，同時也多刷了幾道高頻面試考題。',
-            ],
-        ]);
-
-        // ID: 45
-        $event45 = Event::create([
-            'title' => '求職網站第一波投遞轟炸',
-            'description' => '你打開人力銀行把履歷狀態設為「開放」，看著滿滿的職缺列表，手指停在「應徵」按鈕上猶豫不決。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'late',
-        ]);
-        $event45->options()->createMany([
-            [
-                'content' => '精選 10 家符合技術棧的公司，為每家客製化撰寫求職信',
-                'required_class' => null,
-                'code_power_change' => 4,
-                'san_change' => -4,
-                'liver_change' => -2,
-                'attendance_delta' => 0,
-                'result_text' => '精準打擊！隔天立刻收到了三家優質公司的面試邀約。',
-            ],
-            [
-                'content' => '開啟海投模式，一鍵投遞 50 家公司先試試水溫',
-                'required_class' => null,
-                'code_power_change' => 1,
-                'san_change' => 3,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '投遞數量讓人安心，接下來就等著接面試電話了。',
-            ],
-        ]);
-
-        // ID: 46
-        $event46 = Event::create([
-            'title' => '資料庫假資料看起來太假',
-            'description' => 'Demo 彩排時，老師指出你們網站上的使用者名稱全是 `test1`、`asdfgh`，商品圖片全破圖，非常影響觀感。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'late',
-        ]);
-        $event46->options()->createMany([
-            [
-                'content' => '花時間準備真實擬真的資料與高畫質 `.avif` 圖片，提升產品沉浸感',
-                'required_class' => null,
-                'code_power_change' => 5,
-                'san_change' => -3,
-                'liver_change' => -2,
-                'attendance_delta' => 0,
-                'result_text' => '網站瞬間變得像真實營運中的商業服務，質感大加分！',
-            ],
-            [
-                'content' => '只修改首頁展示用的前五筆資料，其他頁面快速帶過',
-                'required_class' => null,
-                'code_power_change' => 2,
-                'san_change' => 3,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '省時省力，只要展示時不要亂點到分頁就沒問題。',
-            ],
-        ]);
-
-        // ID: 47
-        $event47 = Event::create([
-            'title' => 'Demo 現場網路不穩預案',
-            'description' => '學長姐警告結訓發表會當天現場 Wi-Fi 很容易塞車，如果線上伺服器連不上，整組就會在廠商面前開天窗。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'late',
-        ]);
-        $event47->options()->createMany([
-            [
-                'content' => '準備好本地端雙備援環境並預錄好完整操作影片以防萬一',
-                'required_class' => null,
-                'code_power_change' => 6,
-                'san_change' => -3,
-                'liver_change' => -2,
-                'attendance_delta' => 0,
-                'result_text' => '萬無一失的雙重保險，上台前心裡踏實了許多。',
-            ],
-            [
-                'content' => '相信現場網路與自己的運氣，直接用線上環境硬上',
-                'required_class' => null,
-                'code_power_change' => 2,
-                'san_change' => 4,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '省下了準備備案的時間，但上台前心跳加速到極限。',
-            ],
-        ]);
-
-        // ID: 48
-        $event48 = Event::create([
-            'title' => '深夜爆肝趕工的咖啡因極限',
-            'description' => '最後衝刺週，你已經連續三天每天只睡四小時，手邊的第二杯黑咖啡已經見底，心臟跳得飛快。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'late',
-        ]);
-        $event48->options()->createMany([
-            [
-                'content' => '咬牙喝下第三杯咖啡撐完最後一段效能優化',
-                'required_class' => null,
-                'code_power_change' => 7,
-                'san_change' => -5,
-                'liver_change' => -8,
-                'attendance_delta' => 0,
-                'result_text' => '載入速度成功壓進 1 秒內，但你的肝臟已經發出最高級別警報！',
-            ],
-            [
-                'content' => '果斷關掉電腦回家睡足八小時，保留體力迎接發表會',
-                'required_class' => null,
-                'code_power_change' => 0,
-                'san_change' => 5,
-                'liver_change' => 8,
-                'attendance_delta' => 0,
-                'result_text' => '身體才是革命的本錢，隔天精神奕奕地走進教室。',
-            ],
-            [
-                'content' => '【夜貓子】靠著長期熬夜練就的咖啡因抗性，穩健收尾所有細節',
-                'required_class' => 'night_owl',
-                'code_power_change' => 7,
-                'san_change' => 2,
-                'liver_change' => -3,
-                'attendance_delta' => 0,
-                'result_text' => '對你來說這只是日常作息，輕鬆完成最後收尾。',
-            ],
-        ]);
-
-        // ID: 49
-        $event49 = Event::create([
-            'title' => '廠商媒合會的事前情報戰',
-            'description' => '班導公布了結訓當天會來現場徵才的 15 家科技公司名單，大家開始瘋狂打聽各家公司的技術棧與風評。',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'late',
-        ]);
-        $event49->options()->createMany([
-            [
-                'content' => '針對心儀的 3 家公司深入研究其產品與技術需求，準備專屬提問',
-                'required_class' => null,
-                'code_power_change' => 5,
-                'san_change' => -2,
-                'liver_change' => -2,
-                'attendance_delta' => 0,
-                'result_text' => '知己知彼百戰百勝，你已經準備好在媒合會上大放異彩。',
-            ],
-            [
-                'content' => '跟同學互相交換情報並模擬自我介紹，減輕緊張感',
-                'required_class' => null,
-                'code_power_change' => 3,
-                'san_change' => 5,
-                'liver_change' => 0,
-                'attendance_delta' => 0,
-                'result_text' => '大家互相鼓勵、交換面試題庫，氣氛溫暖又充滿力量。',
-            ],
-        ]);
-
-        // ID: 50
-        $event50 = Event::create([
-            'title' => '最後一次功能凍結（Code Freeze）',
-            'description' => '距離最終 Demo 只剩 24 小時，組員突然說：「我剛想到一個超酷的新功能，現在加進去只要一小時！」',
-            'event_type' => 'random',
-            'trigger_week' => null,
-            'phase' => 'late',
-        ]);
-        $event50->options()->createMany([
-            [
-                'content' => '嚴格執行 Code Freeze！堅決拒絕改動並專注於最終彩排',
-                'required_class' => null,
-                'code_power_change' => 5,
-                'san_change' => 4,
-                'liver_change' => 2,
-                'attendance_delta' => 0,
-                'result_text' => '你展現了成熟工程師的紀律，成功守住了系統穩定性！',
-            ],
-            [
-                'content' => '忍不住手癢跟著一起改，結果半夜把原本正常的登入功能改壞了',
-                'required_class' => null,
-                'code_power_change' => -4,
-                'san_change' => -8,
-                'liver_change' => -6,
-                'attendance_delta' => 0,
-                'result_text' => '血淋淋的教訓：永遠不要在 Demo 前一天晚上改核心程式碼！',
-            ],
-        ]);
+            foreach ($options as $optionData) {
+                $optionData['event_id'] = $event->id;
+                EventOption::create($optionData);
+            }
+        }
     }
 }
