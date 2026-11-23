@@ -366,9 +366,9 @@ class GameController extends Controller
         $currentWeek = $player->current_week;
         $currentPart = $player->current_part;
 
-        // 1. 套用請假數值：San +10, Liver +8, Code +0, 時數 +4hr
-        $player->san_value = min(100, $player->san_value + 10);
-        $player->liver_health = min(100, $player->liver_health + 8);
+        // 1. 套用請假數值：San +5, Liver +5, Code -3, 時數 +4hr
+        $player->san_value = min(100, $player->san_value + 5);
+        $player->liver_health = min(100, $player->liver_health + 5);
         $player->attendance_hours += 4;
 
         // 2. 推進週數 / Part 邏輯
