@@ -47,9 +47,9 @@ $(function () {
             }
         },
 
-        "shift-worker": {
+        "survivor": {
             name: "輪班星人倖存者",
-            image: asset("images/characters/scenes/shift-worker.png"),
+            image: asset("images/characters/scenes/survivor.png"),
             dialogue:
                 "以前是輪班輪到懷疑人生，現在是寫 Code 寫到忘記人生。",
             stats: {
