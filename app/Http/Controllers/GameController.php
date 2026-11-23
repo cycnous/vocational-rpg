@@ -54,9 +54,10 @@ class GameController extends Controller
             'code_power'       => $config['code_power'],       // 讀取設定檔的程式力
             'san_value'        => $config['san_value'],        // 讀取設定檔的理智值
             'liver_health'     => $config['liver_health'],     // 讀取設定檔的肝指數
-            'attendance_hours' => $config['attendance_hours'], // 讀取設定檔的出勤額度
+            'attendance_hours' => 0,                           // 請假時數
             'rescue_chances'   => 2,                           // 救援機會
             'current_week'     => 1,                           // 從第 1 週開始
+            'current_part'     => 1,                           // 從第 1 part開始
             'triggered_events' => json_encode([]),             // 已觸發事件記錄
         ]);
 
