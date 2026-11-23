@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminEndingController;
+use App\Http\Controllers\Admin\AdminEventController;
+use App\Http\Controllers\Admin\AdminRecordController;
 use App\Http\Controllers\GameController;
 use App\Models\GameLog;
 use App\Models\GameRecord;
@@ -26,3 +30,19 @@ Route::get('/game/result/{player_code}', function ($player_code) {
 })->name('game.result');
 
 Route::get('/codex', [GameController::class, 'codex'])->name('game.codex');
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    // 1. 後台儀表板（數據總覽：總遊玩人次、各結局達成率、題庫健康度）
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    // 2. 事件與選項管理（含軟刪除還原功能）
+    Route::resource('events', AdminEventController::class);
+    Route::post('events/{id}/restore', [AdminEventController::class, 'restore'])->name('events.restore');
+
+    // 3. 結局設定管理（檢視與編輯條件門檻）
+    Route::resource('endings', AdminEndingController::class)->only(['index', 'edit', 'update']);
+
+    // 4. 玩家紀錄唯讀檢視（進行中玩家 & 歷史破關紀錄）
+    Route::get('records', [AdminRecordController::class, 'index'])->name('records.index');
+    Route::get('records/{player_code}', [AdminRecordController::class, 'show'])->name('records.show'); // 檢視單一玩家 Git Commit 歷程
+});
