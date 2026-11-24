@@ -40,7 +40,13 @@ class AdminEventController extends Controller
     // 顯示新增表單
     public function create()
     {
-        return view('admin.events.create');
+        // 撈出資料庫中「主線事件」已經設定過的週數陣列，例如：[1, 6, 12]
+        $usedMainWeeks = Event::where('event_type', 'main')
+            ->whereNotNull('trigger_week')
+            ->pluck('trigger_week')
+            ->toArray();
+
+        return view('admin.events.create', compact('usedMainWeeks'));
     }
 
     // 儲存新事件與其選項
@@ -49,14 +55,36 @@ class AdminEventController extends Controller
         // 1. 驗證主事件與選項資料
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'event_type' => 'required|string',
-            'trigger_week' => 'nullable|integer',
-            'phase' => 'nullable|string',
+            'event_type' => 'required|in:main,random,rescue,recruitment',
+
+            // 只有 main 時必填，且限定 1-12，並檢查資料庫 main 事件中是否重複
+            'trigger_week' => [
+                'nullable',
+                'required_if:event_type,main',
+                'integer',
+                'min:1',
+                'max:12',
+                \Illuminate\Validation\Rule::unique('events', 'trigger_week')->where(function ($query) {
+                    return $query->where('event_type', 'main');
+                }),
+            ],
+
+            // 只有 random 時必填，且限定為指定的三個階段
+            'phase' => 'nullable|required_if:event_type,random|in:early,midterm,late',
             'description' => 'required|string',
-            'options' => 'required|array|min:1', // 至少要有一個選項
-            'options.*.option_text' => 'required|string',
-            'options.*.next_event_id' => 'nullable|integer',
-            // 可以根據你們的數值需求加上 stat 影響欄位驗證
+            
+            'options' => 'required|array|min:1',
+            'options.*.content' => 'required|string|max:255',
+            'options.*.required_class' => 'nullable|in:graduate,beginner,survivor,veteran',
+            'options.*.code_power_change' => 'required|integer|min:-15|max:15',
+            'options.*.san_change' => 'required|integer|min:-15|max:15',
+            'options.*.liver_change' => 'required|integer|min:-15|max:15',
+            'options.*.attendance_delta' => 'required|integer|min:0|max:4',
+            'options.*.result_text' => 'nullable|string',
+        ], [
+            'trigger_week.required_if' => '主線事件必須設定觸發週數。',
+            'trigger_week.unique' => '該主線週數已經有設定過其他主線事件了！',
+            'phase.required_if' => '隨機事件必須選擇所屬階段。',
         ]);
 
         // 2. 使用資料庫交易確保資料完整性
