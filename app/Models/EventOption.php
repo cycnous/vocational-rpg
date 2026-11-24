@@ -5,10 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class EventOption extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     // 指定對應的資料表名稱（對應 migration 建立的 event_options）
     protected $table = 'event_options';
