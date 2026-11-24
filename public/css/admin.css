@@ -278,3 +278,55 @@ body {
     color: #F87171;
     font-size: 0.85rem;
 }
+
+/* =========================================================
+   Dark Fantasy Pixel RPG - 後台分頁按鈕樣式
+========================================================= */
+
+/* 分頁外層容器 */
+.custom-pagination-nav {
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* 覆寫 Bootstrap 預設分頁清單間距 */
+.custom-pagination-nav .pagination {
+    margin-bottom: 0;
+    gap: 4px;
+}
+
+/* 一般分頁按鈕與頁碼文字外觀 */
+.custom-pagination-nav .page-link {
+    background: var(--panel-dark, #1e1b2e);
+    color: var(--gold-light, #f3e5ab);
+    border: 1px solid var(--border-main, #3b355e);
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+}
+
+/* 滑鼠懸停特效 */
+.custom-pagination-nav .page-item:not(.active):not(.disabled) .page-link:hover {
+    background: var(--panel-light, #2a2545);
+    color: var(--gold-main, #d4af37);
+    border-color: var(--gold-dark, #aa8c2c);
+}
+
+/* 當前所在頁面 (Active) */
+.custom-pagination-nav .page-item.active .page-link {
+    background: var(--gold-main, #d4af37);
+    color: var(--text-dark, #121019);
+    border-color: var(--gold-light, #f3e5ab);
+    font-weight: 600;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* 停用狀態 (Disabled / 首頁或末頁) */
+.custom-pagination-nav .page-item.disabled .page-link {
+    background: var(--bg-deep, #121019);
+    color: var(--text-muted, #7a7593);
+    border-color: var(--border-dark, #25223a);
+    opacity: 0.6;
+    cursor: not-allowed;
+}
