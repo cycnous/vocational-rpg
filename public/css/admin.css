@@ -1,0 +1,280 @@
+@font-face {
+    font-family: "jf open 粉圓";
+    src: url("../assets/fonts/jf-open-huninn/jf-openhuninn-2.1.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Cubic 11";
+    src: url("../assets/fonts/Cubic-11/Cubic_11.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    --bg-main: #20243B;
+    --bg-dark: #171B2E;
+    --bg-deep: #111525;
+    --panel-main: #343B61;
+    --panel-dark: #292F4D;
+    --panel-light: #40496F;
+    --gold-main: #E5C77A;
+    --gold-light: #F1DBA3;
+    --gold-dark: #A98B4F;
+    --purple-main: #A18BC7;
+    --purple-light: #C4B4E0;
+    --purple-dark: #78649F;
+    --text-main: #F0EBDD;
+    --text-secondary: #C4C7D8;
+    --text-muted: #939BB7;
+    --text-dark: #20243B;
+    --border-main: #647099;
+    --border-dark: #121629;
+    --border-gold: #C9AA67;
+    --status-program: #7797CE;
+    --status-sanity: #A18BC7;
+    --status-health: #91B48B;
+    --font-chinese: "jf open 粉圓", sans-serif;
+    --font-pixel: "Cubic 11", monospace;
+    --shadow-panel: 0 5px 14px rgba(0, 0, 0, 0.16);
+    --transition-fast: 0.18s ease;
+
+    /* 集中管理字體大小變數，未來只要改這裡就能全局放大 */
+    --font-size-base: 1rem;
+    /* 相當於 16px */
+    --font-size-sm: 0.875rem;
+    /* 14px */
+    --font-size-lg: 1.125rem;
+    /* 18px */
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(180deg, var(--bg-main) 0%, var(--bg-dark) 100%);
+    background-color: var(--bg-dark);
+    background-image:
+        radial-gradient(ellipse at 12% 18%, rgba(145, 105, 210, 0.38) 0%, transparent 55%),
+        linear-gradient(180deg, #252A48 0%, #1B2038 50%, #111525 100%);
+    background-attachment: fixed;
+    color: var(--text-main);
+    font-family: var(--font-chinese);
+    font-size: var(--font-size-base);
+    /* 提高預設基礎字體 */
+    line-height: 1.6;
+}
+
+/* 後台專屬面板與 RPG 風格微調 */
+.admin-container {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 24px 16px;
+}
+
+.game-header {
+    background: var(--bg-dark);
+    border: 1px solid var(--gold-dark) !important;
+    border-radius: 4px !important;
+    box-shadow: var(--shadow-panel);
+    padding: 16px 24px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.game-logo h1 {
+    margin: 0;
+    color: var(--gold-light);
+    font-size: 1.6rem;
+    letter-spacing: 1px;
+}
+
+.panel {
+    position: relative;
+    background: var(--panel-main);
+    border: 1px solid var(--purple-dark) !important;
+    border-radius: 3px !important;
+    box-shadow: inset 0 0 0 2px var(--panel-dark), inset 0 0 0 3px rgba(229, 199, 122, 0.2), 0 4px 0 rgba(12, 15, 30, 0.65);
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+.panel-title {
+    color: var(--gold-light);
+    font-size: 1.2rem;
+    border-bottom: 1px solid rgba(229, 199, 122, 0.3);
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* 表單與篩選列 */
+.filter-bar {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    background: var(--panel-dark);
+    padding: 14px;
+    border-radius: 3px;
+    border: 1px solid var(--border-main);
+}
+
+.filter-bar label {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.filter-bar select,
+.filter-bar input {
+    background: var(--bg-deep);
+    color: var(--text-main);
+    border: 1px solid var(--border-main);
+    border-radius: 3px;
+    padding: 6px 12px;
+    font-family: inherit;
+}
+
+.filter-bar select:focus {
+    border-color: var(--gold-main);
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(229, 199, 122, 0.15);
+}
+
+/* 像素按鈕 */
+.pixel-btn {
+    background: var(--gold-main);
+    color: var(--text-dark);
+    border: 1px solid var(--gold-light);
+    border-radius: 3px;
+    padding: 6px 14px;
+    font-weight: 400;
+    transition: var(--transition-fast);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--font-size-sm);
+    /* 按鈕文字稍微小一點但依然清晰 */
+}
+
+.pixel-btn:hover {
+    background: var(--gold-light);
+    transform: translateY(-1px);
+}
+
+.pixel-btn-secondary {
+    background: var(--panel-light);
+    color: var(--gold-light);
+    border-color: var(--gold-dark);
+}
+
+.pixel-btn-secondary:hover {
+    background: var(--gold-dark);
+    color: var(--text-main);
+}
+
+.pixel-btn-danger {
+    background: #993C3C;
+    color: #FEE2E2;
+    border-color: #B91C1C;
+}
+
+.pixel-btn-danger:hover {
+    background: #B91C1C;
+    color: #FFF;
+}
+
+/* 表格排版 */
+.table-responsive {
+    background: var(--bg-deep);
+    border-radius: 3px;
+    border: 1px solid var(--border-main);
+}
+
+.table {
+    color: var(--text-main);
+    margin-bottom: 0;
+    vertical-align: middle;
+    font-size: var(--font-size-base);
+    /* 讓表格內文保持舒適的閱讀大小 */
+}
+
+.table>thead>tr>th {
+    background: var(--panel-dark);
+    color: var(--gold-light);
+    border-bottom: 2px solid var(--gold-dark);
+    font-weight: 400;
+    padding: 12px 10px;
+    white-space: nowrap;
+}
+
+.table>tbody>tr>td {
+    background: transparent;
+    color: var(--text-secondary);
+    border-bottom: 1px solid rgba(100, 112, 153, 0.25);
+    padding: 12px 10px;
+}
+
+.table>tbody>tr:hover>td {
+    background: rgba(161, 139, 199, 0.08);
+    color: var(--text-main);
+}
+
+.pixel-text,
+.badge-type {
+    font-family: var(--font-pixel);
+    font-size: 1rem;
+    /* 確保像素字體有足夠大小以維持清晰度 */
+}
+
+/* 標籤與燈號 */
+.badge-type {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-size: 0.78rem;
+    font-family: var(--font-pixel);
+    letter-spacing: 0.5px;
+}
+
+.badge-main {
+    background: rgba(229, 199, 122, 0.2);
+    color: var(--gold-light);
+    border: 1px solid var(--gold-dark);
+}
+
+.badge-random {
+    background: rgba(119, 151, 206, 0.2);
+    color: var(--status-program);
+    border: 1px solid var(--status-program);
+}
+
+.badge-rescue {
+    background: rgba(145, 180, 139, 0.2);
+    color: var(--status-health);
+    border: 1px solid var(--status-health);
+}
+
+.badge-recruitment {
+    background: rgba(161, 139, 199, 0.2);
+    color: var(--purple-light);
+    border: 1px solid var(--purple-dark);
+}
+
+.health-badge-ok {
+    color: var(--status-health);
+    font-size: 0.85rem;
+}
+
+.health-badge-warn {
+    color: #F87171;
+    font-size: 0.85rem;
+}
