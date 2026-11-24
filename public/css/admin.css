@@ -6,13 +6,13 @@
     font-display: swap;
 }
 
-@font-face {
+/* @font-face {
     font-family: "Cubic 11";
     src: url("../assets/fonts/Cubic-11/Cubic_11.ttf") format("truetype");
     font-weight: 400;
     font-style: normal;
     font-display: swap;
-}
+} */
 
 :root {
     --bg-main: #20243B;
@@ -38,7 +38,7 @@
     --status-sanity: #A18BC7;
     --status-health: #91B48B;
     --font-chinese: "jf open 粉圓", sans-serif;
-    --font-pixel: "Cubic 11", monospace;
+    --font-pixel: 'jf open 粉圓', sans-serif;
     --shadow-panel: 0 5px 14px rgba(0, 0, 0, 0.16);
     --transition-fast: 0.18s ease;
 
