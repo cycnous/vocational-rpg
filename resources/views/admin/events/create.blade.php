@@ -55,7 +55,7 @@
                 {{-- 主線週數 (1-12，並帶入已佔用週數資料) --}}
                 <div class="col-md-6">
                     <label class="form-label" style="color: var(--gold-light);">
-                        主線週數 (Trigger Week) <span id="weekRequiredMark" class="text-danger">*</span>
+                        主線週數<span id="weekRequiredMark" class="text-danger">*</span>
                     </label>
                     <input type="number" name="trigger_week" id="triggerWeekInput" class="form-control"
                         min="1" max="12"
@@ -74,7 +74,7 @@
                 {{-- 隨機階段 (改為下拉式選單並附週數備註) --}}
                 <div class="col-md-6">
                     <label class="form-label" style="color: var(--gold-light);">
-                        隨機階段 (Phase) <span id="phaseRequiredMark" class="text-danger" style="display: none;">*</span>
+                        隨機階段<span id="phaseRequiredMark" class="text-danger" style="display: none;">*</span>
                     </label>
                     <select name="phase" id="phaseSelect" class="form-select"
                         style="background: var(--bg-deep); color: var(--text-main); border-color: var(--border-main);">
@@ -119,13 +119,13 @@
                     <div class="row g-2">
                         {{-- 第一行：選項文字 (content) 與 身分限制 (required_class) --}}
                         <div class="col-md-8">
-                            <label class="form-label small text-gold-light">選項按鈕文字 (content) <span class="text-danger">*</span></label>
+                            <label class="form-label small text-gold-light">選項按鈕文字<span class="text-danger">*</span></label>
                             <input type="text" name="options[{{ $i }}][content]" class="form-control form-control-sm"
                                 style="background: var(--panel-dark); color: var(--text-main); border-color: var(--border-main);"
                                 required placeholder="例如：默默把老師的扣除額盲區筆記抄下來...">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label small" style="color: var(--text-muted);">身分限制 (required_class)</label>
+                            <label class="form-label small" style="color: var(--text-muted);">身分限制</label>
                             <select name="options[{{ $i }}][required_class]" class="form-select form-select-sm"
                                 style="background: var(--panel-dark); color: var(--text-main); border-color: var(--border-main);">
                                 <option value="">無限制 (所有人可選)</option>
@@ -138,25 +138,25 @@
 
                         {{-- 第二行：四大數值變化 (-15 ~ 15 / 0 ~ 4) --}}
                         <div class="col-md-3">
-                            <label class="form-label small text-muted">程式力 (code_power)</label>
+                            <label class="form-label small text-muted">程式力 (-15 ~ 15)</label>
                             <input type="number" name="options[{{ $i }}][code_power_change]" class="form-control form-control-sm stat-input"
                                 min="-15" max="15" value="0"
                                 style="background: var(--panel-dark); color: var(--text-main); border-color: var(--border-main);">
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label small text-muted">理智值 (san_change)</label>
+                            <label class="form-label small text-muted">理智值 (-15 ~ 15)</label>
                             <input type="number" name="options[{{ $i }}][san_change]" class="form-control form-control-sm stat-input"
                                 min="-15" max="15" value="0"
                                 style="background: var(--panel-dark); color: var(--text-main); border-color: var(--border-main);">
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label small text-muted">肝指數 (liver_change)</label>
+                            <label class="form-label small text-muted">肝指數 (-15 ~ 15)</label>
                             <input type="number" name="options[{{ $i }}][liver_change]" class="form-control form-control-sm stat-input"
                                 min="-15" max="15" value="0"
                                 style="background: var(--panel-dark); color: var(--text-main); border-color: var(--border-main);">
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label small text-muted">出勤率 (attendance)</label>
+                            <label class="form-label small text-muted">請假時數 (0 ~ 4)</label>
                             <input type="number" name="options[{{ $i }}[attendance_delta]" class="form-control form-control-sm attendance-input"
                                 min="0" max="4" value="0"
                                 style="background: var(--panel-dark); color: var(--text-main); border-color: var(--border-main);"
@@ -165,7 +165,7 @@
 
                         {{-- 第三行：選擇後結果回饋文字 (result_text) 與 刪除按鈕 --}}
                         <div class="col-md-11">
-                            <label class="form-label small text-muted">選擇後的結果回饋文字 (result_text)</label>
+                            <label class="form-label small text-muted">選擇後的結果回饋文字</label>
                             <input type="text" name="options[{{ $i }}][result_text]" class="form-control form-control-sm"
                                 style="background: var(--panel-dark); color: var(--text-main); border-color: var(--border-main);"
                                 placeholder="例如：你振筆疾書，程式力大增，但理智值稍微下降了...">
