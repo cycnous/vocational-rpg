@@ -171,8 +171,8 @@
                                 placeholder="例如：你振筆疾書，程式力大增，但理智值稍微下降了...">
                         </div>
                         <div class="col-md-1 d-flex align-items-end justify-content-end">
-                            <button type="button" class="pixel-btn pixel-btn-danger remove-option-btn w-100" style="padding: 5px; font-size: 0.8rem;" title="刪除此選項">
-                                <i class="fa-solid fa-trash"></i>
+                            <button type="button" class="pixel-btn pixel-btn-danger remove-option-btn w-100" style="padding: 4px 15px; font-size: 0.8rem;" title="刪除此選項">
+                                <i class="fa-solid fa-trash"></i>刪除選項
                             </button>
                         </div>
                     </div>
