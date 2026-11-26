@@ -1,0 +1,800 @@
+/* =========================================================
+   職訓局求職大冒險｜P2 12 週冒險事件頁
+   Version 1.2｜同學原版 CSS 完美對齊
+   ========================================================= */
+
+/* =========================================================
+   01｜P2 HEADER 與冒險進度
+   ========================================================= */
+.adventure-header-status {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    background: var(--panel-dark);
+    border: 1px solid var(--purple-dark);
+    border-radius: 3px;
+}
+
+.game-week {
+    color: var(--gold-light);
+    font-size: 1rem;
+    letter-spacing: 1px;
+}
+
+.game-part {
+    color: var(--purple-light);
+    font-size: .8rem;
+}
+
+.adventure-progress-label {
+    color: var(--text-secondary);
+    font-size: .88rem;
+}
+
+.adventure-progress .pixel-text {
+    color: var(--gold-light);
+    font-size: .8rem;
+}
+
+.adventure-progress .progress {
+    height: 12px;
+    background: var(--bg-deep);
+    border: 1px solid var(--purple-dark);
+    border-radius: 2px;
+    box-shadow: inset 0 2px 0 rgba(0, 0, 0, .25);
+}
+
+.adventure-progress .progress-bar {
+    background: var(--gold-main);
+    transition: width .3s ease;
+}
+
+/* =========================================================
+   02｜三欄面板與共用標題
+   ========================================================= */
+.adventure-main .panel {
+    min-width: 0;
+}
+
+.adventure-main .panel-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.adventure-main .panel-title-icon,
+.adventure-main .panel-title01-icon {
+    flex-shrink: 0;
+}
+
+/* =========================================================
+   03｜冒險日誌：桌機／手機皆直接顯示、獨立捲動
+   ========================================================= */
+.adventure-log-list {
+    max-height: 470px;
+    min-height: 180px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--purple-main) var(--panel-dark);
+    padding: 3px 7px 3px 2px;
+}
+
+.adventure-log-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+.adventure-log-list::-webkit-scrollbar-track {
+    background: var(--panel-dark);
+}
+
+.adventure-log-list::-webkit-scrollbar-thumb {
+    background: var(--purple-main);
+    border: 2px solid var(--panel-dark);
+    border-radius: 6px;
+}
+
+.adventure-log-item {
+    margin-bottom: 10px;
+    background: var(--panel-dark);
+    border: 1px solid var(--border-main);
+    border-radius: 3px;
+    box-shadow: 0 2px 0 rgba(10, 12, 25, .3);
+}
+
+.adventure-log-item.active {
+    border-color: var(--gold-dark);
+}
+
+.adventure-log-toggle {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    position: relative;
+    gap: 4px;
+    width: 100%;
+    padding: 12px 30px 12px 12px;
+    background: transparent;
+    color: var(--text-main);
+    border: 0;
+    text-align: left;
+    transition: background var(--transition-fast);
+}
+
+.adventure-log-toggle:hover {
+    background: rgba(161, 139, 199, .12);
+}
+
+.log-week {
+    color: var(--gold-main);
+    font-size: .68rem;
+    letter-spacing: .5px;
+}
+
+.log-event-title {
+    font-size: .87rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.log-toggle-icon {
+    position: absolute;
+    top: 15px;
+    right: 10px;
+    color: var(--gold-light);
+    font-size: .72rem;
+}
+
+.adventure-log-detail {
+    padding: 10px 12px 12px;
+    border-top: 1px solid rgba(229, 199, 122, .22);
+    background: rgba(17, 21, 37, .25);
+}
+
+.adventure-log-detail[hidden] {
+    display: none !important;
+}
+
+.adventure-log-detail p {
+    margin: 0 0 8px;
+    color: var(--text-secondary);
+    font-size: .82rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.adventure-log-detail strong {
+    color: var(--gold-light);
+    font-weight: 400;
+}
+
+/* =========================================================
+   04｜中央事件場景 16:9 與敘事
+   ========================================================= */
+.event-image-area {
+    overflow: hidden;
+    background: var(--bg-deep);
+    border: 1px solid var(--gold-dark);
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 2px rgba(18, 22, 40, .5);
+}
+
+.event-image-area .event-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: pixelated;
+}
+
+.event-story-panel {
+    padding: 17px 18px;
+    background: var(--panel-dark);
+    border: 1px solid rgba(161, 139, 199, .45);
+    border-left: 3px solid var(--gold-main);
+    border-radius: 3px;
+}
+
+.event-title {
+    color: var(--gold-light);
+    font-size: 1.15rem;
+    font-weight: 400;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.event-story-divider {
+    margin: 12px 0;
+    border: 0;
+    border-top: 1px solid rgba(229, 199, 122, .35);
+    opacity: 1;
+}
+
+.event-description {
+    color: var(--text-main);
+    font-size: .94rem;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.event-description p {
+    margin-bottom: 12px;
+}
+
+.event-description p:last-child {
+    margin-bottom: 0;
+}
+
+/* =========================================================
+   05｜事件選項：直向 RPG 按鈕
+   ========================================================= */
+.event-choice-heading {
+    color: var(--gold-light);
+    font-size: 1rem;
+    font-weight: 400;
+}
+
+.event-option-btn {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    min-height: 56px;
+    padding: 12px 15px;
+    background: var(--panel-dark);
+    color: var(--text-main);
+    border: 1px solid var(--border-main);
+    border-radius: 3px;
+    box-shadow: 0 3px 0 rgba(10, 12, 25, .45);
+    text-align: left;
+    transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.event-option-btn:hover:not(:disabled) {
+    background: var(--panel-light);
+    border-color: var(--gold-main);
+    transform: translateY(-1px);
+}
+
+.event-option-btn:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+}
+
+.option-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    color: var(--bg-deep);
+    background: var(--gold-main);
+    border: 1px solid var(--gold-light);
+    border-radius: 2px;
+    font-size: .85rem;
+}
+
+.option-text {
+    min-width: 0;
+    font-size: .93rem;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   06｜常駐請假按鈕
+   ========================================================= */
+.event-leave-area {
+    padding-top: 15px;
+    border-top: 1px solid rgba(196, 199, 216, .2);
+}
+
+.take-leave-btn {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 18px;
+    background-color: #5B9E96;
+    color: #FFFFFF;
+    border: 1px solid #3E7772;
+    border-radius: 3px;
+    box-shadow: none;
+    font-size: .94rem;
+    transition: background 0.2s;
+}
+
+.take-leave-btn:not(:disabled):hover {
+    background-color: #75B8AE;
+}
+
+/* =========================================================
+   07｜事件結算與繼續冒險
+   ========================================================= */
+.event-result-area[hidden],
+.event-choice-area[hidden] {
+    display: none !important;
+}
+
+.event-result-area {
+    padding: 18px;
+    background: var(--panel-dark);
+    border: 1px solid var(--gold-dark);
+    border-radius: 3px;
+    scroll-margin-top: 20px;
+}
+
+.event-result-title {
+    color: var(--gold-light);
+    font-weight: 400;
+}
+
+.event-result-description {
+    color: var(--text-main);
+    font-size: .94rem;
+    line-height: 1.85;
+}
+
+.event-stat-changes {
+    display: grid;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.event-stat-change {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    background: var(--bg-deep);
+    border: 1px solid rgba(161, 139, 199, .3);
+    border-radius: 2px;
+    font-size: .88rem;
+}
+
+.change-positive {
+    color: #A5D5A0;
+    font-family: var(--font-pixel);
+}
+
+.change-negative {
+    color: #FF9984;
+    font-family: var(--font-pixel);
+}
+
+/* =========================================================
+   08｜玩家頭像與身分資訊
+   ========================================================= */
+.adventure-player-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+}
+
+.adventure-player-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 150px;
+    height: 150px;
+    padding: 8px;
+    background: var(--panel-dark);
+    border: 2px solid var(--gold-dark);
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 2px var(--panel-dark), inset 0 0 0 3px rgba(229, 199, 122, .45), 0 3px 0 rgba(10, 12, 25, .4);
+}
+
+.adventure-player-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.adventure-player-identity {
+    min-width: 0;
+}
+
+.adventure-player-identity h3 {
+    color: var(--gold-light);
+    font-size: 1.08rem;
+    overflow-wrap: anywhere;
+}
+
+.adventure-player-identity p {
+    color: var(--purple-light);
+    font-size: .87rem;
+}
+
+/* =========================================================
+   09｜四大數值
+   ========================================================= */
+.adventure-status-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+}
+
+.adventure-status-item {
+    min-width: 0;
+}
+
+.adventure-status-item .status-heading {
+    gap: 8px;
+}
+
+.adventure-status-item .status-label {
+    font-size: .86rem;
+}
+
+.adventure-status-item .status-value {
+    font-size: .75rem;
+    white-space: nowrap;
+}
+
+.adventure-status-item .progress {
+    height: 12px;
+    background: var(--bg-deep);
+    border: 1px solid rgba(161, 139, 199, .45);
+    border-radius: 2px;
+    box-shadow: inset 0 2px 0 rgba(0, 0, 0, .25);
+}
+
+.adventure-status-item .progress-bar {
+    border-radius: 0;
+    transition: width .3s ease;
+}
+
+.adventure-status-item .program-bar {
+    background: var(--status-program);
+}
+
+.adventure-status-item .sanity-bar {
+    background: var(--status-sanity);
+}
+
+.adventure-status-item .health-bar {
+    background: var(--status-health);
+}
+
+.adventure-status-item .attendance-bar {
+    background: #F07854;
+}
+
+.attendance-status-item .status-label,
+.attendance-status-item .status-value {
+    color: #FFAD8D;
+}
+
+.status-change {
+    display: block;
+    min-height: 0;
+    color: var(--gold-light);
+    font-family: var(--font-pixel);
+    font-size: .72rem;
+}
+
+.status-change:empty {
+    display: none;
+}
+
+/* =========================================================
+   10｜P2 新版：中央米色事件區、桌機三欄等高
+   ========================================================= */
+:root {
+    --p2-parchment: #F4E5C6;
+    --p2-parchment-light: #FFF2D8;
+    --p2-parchment-dark: #E5CDA2;
+    --p2-ink: #302A36;
+    --p2-ink-muted: #62566A;
+}
+
+@media (min-width: 992px) {
+    .adventure-main>.row {
+        align-items: stretch !important;
+    }
+
+    .adventure-main>.row>[class*="col-"] {
+        display: flex;
+        min-width: 0;
+    }
+
+    .adventure-main>.row>[class*="col-"]>.panel {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+    }
+
+    .adventure-log-panel .adventure-log-list {
+        flex: 1 1 0;
+        min-height: 0;
+        max-height: none;
+        overflow-y: auto;
+    }
+}
+
+.game-container .adventure-main .adventure-event-panel {
+    background: var(--p2-parchment);
+    border: 2px solid #B9945D !important;
+    box-shadow: inset 0 0 0 2px #F9EBD0, inset 0 0 0 4px #D5B78B, 0 4px 0 rgba(12, 15, 30, .65), 0 8px 16px rgba(0, 0, 0, .2);
+}
+
+.adventure-event-panel .event-story-panel {
+    background: var(--p2-parchment-light);
+    border: 1px solid #C7A779;
+    border-left: 3px solid var(--gold-dark);
+}
+
+.adventure-event-panel .event-title {
+    color: var(--p2-ink);
+    font-weight: 700;
+    font-size: 1.15rem;
+}
+
+.adventure-event-panel .event-description {
+    color: var(--p2-ink);
+}
+
+.adventure-event-panel .event-story-divider {
+    border-top-color: #B99C71;
+}
+
+.adventure-event-panel .event-choice-heading {
+    color: #5C402B;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.adventure-event-panel .event-option-btn {
+    background: var(--p2-parchment-light);
+    color: var(--p2-ink);
+    border-color: #A98B66;
+    box-shadow: 0 3px 0 #BBA17B;
+}
+
+.adventure-event-panel .event-option-btn:hover:not(:disabled) {
+    background: #FFEBC5;
+    border-color: var(--gold-dark);
+}
+
+.adventure-event-panel .option-letter {
+    background: var(--panel-dark);
+    color: var(--gold-light);
+    border-color: var(--gold-dark);
+}
+
+.adventure-event-panel .event-leave-area {
+    border-top-color: #C7AC82;
+}
+
+/* 裝飾分隔線菱形 */
+.adventure-event-panel .event-story-divider {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 1px;
+    margin: 16px 0 20px;
+    border: none;
+    background: #B9945D;
+    opacity: 1;
+}
+
+.adventure-event-panel .event-story-divider::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 9px;
+    height: 9px;
+    background: #343B61;
+    border: 1px solid #151c5a;
+    transform: translate(-50%, -50%) rotate(45deg);
+    box-shadow: 0 0 0 3px #FFF2D8;
+}
+
+/* 選項 Hover 小菱形 */
+.adventure-event-panel .event-option-btn {
+    position: relative;
+    padding-right: 36px;
+}
+
+.adventure-event-panel .event-option-btn::after {
+    content: "";
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    background: #343B61;
+    border: 1px solid #151c5a;
+    transform: translateY(-50%) rotate(45deg);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+}
+
+.adventure-event-panel .event-option-btn:hover:not(:disabled)::after {
+    opacity: 1;
+}
+
+/* 左右欄位標題統一樣式 (菱形與線條) */
+.adventure-log-panel .panel-title,
+.adventure-status-panel .panel-title {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+}
+
+.adventure-log-panel .panel-title::after,
+.adventure-status-panel .panel-title::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--gold-dark);
+}
+
+.adventure-log-panel .panel-title::before,
+.adventure-status-panel .panel-title::before {
+    content: "";
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    width: 9px;
+    height: 9px;
+    background: var(--gold-main);
+    border: 1px solid var(--gold-dark);
+    transform: translateX(-50%) rotate(45deg);
+    z-index: 1;
+}
+
+/* 玩家數值進度條金框 */
+div:has(> #adventure-program-bar),
+div:has(> #adventure-sanity-bar),
+div:has(> #adventure-health-bar) {
+    border: 1px solid #E5C77C;
+    border-radius: 2px;
+    padding: 2px;
+    box-sizing: border-box;
+}
+
+/* 狀態 ICON 與顏色 */
+.adventure-status-panel .status-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+}
+
+.stat-icon {
+    display: inline-block;
+    width: 18px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.icon-program {
+    color: #659DE2;
+}
+
+.icon-sanity {
+    color: #A18BC7;
+}
+
+.icon-health {
+    color: #65AE85;
+}
+
+.icon-attendance {
+    color: #E5A36C;
+}
+
+.panel-icon {
+    color: #E5C77C;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+/* 數值動畫與飄出特效 */
+@keyframes statPulse {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.25);
+        color: #3fb950;
+        font-weight: bold;
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+.stat-flash {
+    animation: statPulse 0.6s ease-in-out;
+}
+
+.stat-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+@keyframes floatUpAndFade {
+    0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(-40px) scale(1.15);
+    }
+}
+
+.floating-diff {
+    position: absolute;
+    top: -10px;
+    right: -25px;
+    animation: floatUpAndFade 1.5s ease-out forwards;
+    pointer-events: none;
+    font-weight: bold;
+    font-size: 0.9rem;
+    z-index: 10;
+}
+
+/* RWD 響應式微調 */
+@media (max-width: 991.98px) {
+    .adventure-log-list {
+        max-height: 300px;
+    }
+
+    .adventure-player-info {
+        flex-direction: row;
+        justify-content: center;
+        text-align: left;
+    }
+
+    .adventure-player-avatar {
+        width: 76px;
+        height: 76px;
+        flex-shrink: 0;
+    }
+
+    .adventure-status-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .game-title-bar {
+        align-items: flex-start !important;
+    }
+
+    .adventure-header-status {
+        width: 100%;
+        text-align: left !important;
+    }
+
+    .adventure-player-info {
+        justify-content: flex-start;
+    }
+
+    .adventure-status-list {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+}

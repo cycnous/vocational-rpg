@@ -1,10 +1,9 @@
-
 /* =========================================================
    職訓局求職大冒險
    P1｜創角與開局大廳
 
    Theme：Dark Fantasy Pixel RPG
-   Version：3.1｜精簡框線版
+   Version：3.3｜程式碼整合與維護優化
 
    字型：
    中文：jf open 粉圓
@@ -18,8 +17,7 @@
 
 @font-face {
     font-family: "jf open 粉圓";
-    src: url("../assets/fonts/jf-open-huninn/jf-openhuninn-2.1.ttf")
-         format("truetype");
+    src: url("../assets/fonts/jf-open-huninn/jf-openhuninn-2.1.ttf") format("truetype");
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -27,8 +25,7 @@
 
 @font-face {
     font-family: "Cubic 11";
-    src: url("../assets/fonts/Cubic-11/Cubic_11.ttf")
-         format("truetype");
+    src: url("../assets/fonts/Cubic-11/Cubic_11.ttf") format("truetype");
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -108,11 +105,9 @@ body {
     min-height: 100vh;
 
     background:
-        linear-gradient(
-            180deg,
+        linear-gradient(180deg,
             var(--bg-main) 0%,
-            var(--bg-dark) 100%
-        );
+            var(--bg-dark) 100%);
 
     color: var(--text-main);
 
@@ -174,6 +169,8 @@ input:focus-visible {
     width: 100%;
     max-width: 1440px;
     margin: 0 auto;
+    position: relative;
+    z-index: 1;
 }
 
 .game-header,
@@ -189,12 +186,14 @@ input:focus-visible {
 ========================================================= */
 
 .game-header {
+    position: relative;
     background: var(--bg-dark);
-
     border: 1px solid var(--gold-dark) !important;
-    border-radius: 4px !important;
-
-    box-shadow: var(--shadow-panel);
+    border-radius: 3px !important;
+    box-shadow: inset 0 0 0 2px rgba(18, 22, 40, 0.75),
+        inset 0 0 0 3px rgba(229, 199, 122, 0.28),
+        0 4px 0 rgba(10, 12, 25, 0.55),
+        0 8px 18px rgba(0, 0, 0, 0.20);
 }
 
 .game-title-bar {
@@ -204,29 +203,30 @@ input:focus-visible {
 .game-logo {
     min-width: 0;
     text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .game-logo h1 {
     margin: 0 0 4px;
-
-    color: var(--gold-light);
-
     font-family: var(--font-chinese);
     font-size: clamp(1.5rem, 2.6vw, 2.3rem);
     font-weight: 400;
     line-height: 1.4;
-
     letter-spacing: 2px;
     text-align: left;
+    color: var(--gold-light);
+    text-shadow: 1px 2px 0 rgba(10, 12, 25, 0.85),
+        0 0 12px rgba(229, 199, 122, 0.18);
 }
 
 .game-title-en {
     margin: 0;
-
-    color: var(--purple-light);
-
     font-size: 0.85rem;
     letter-spacing: 1px;
+    color: var(--purple-light);
+    text-shadow: 0 0 6px rgba(161, 139, 199, 0.20);
 }
 
 .system-status {
@@ -253,11 +253,9 @@ input:focus-visible {
     margin-bottom: 24px;
     padding: 22px 26px;
 
-    background: linear-gradient(
-        135deg,
-        #292E4D 0%,
-        #343B61 100%
-    );
+    background: linear-gradient(135deg,
+            #292E4D 0%,
+            #343B61 100%);
 
     border: 2px solid var(--gold-dark);
     border-radius: 4px;
@@ -382,7 +380,6 @@ input:focus-visible {
 }
 
 
-
 /* =========================================================
    07｜MAIN
    取消最外層框線
@@ -402,7 +399,7 @@ input:focus-visible {
 }
 
 /* 保留 Bootstrap 7：5 排版 */
-.creation-wrapper > .row {
+.creation-wrapper>.row {
     align-items: stretch;
 }
 
@@ -562,57 +559,53 @@ input:focus-visible {
     align-content: stretch;
 }
 
-.character-list > .col-6 {
+.character-list>.col-6 {
     min-height: 0;
 }
 
 /* 角色卡片：細框 */
 .character-card {
-    position: relative;
-
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-
     width: 100%;
     height: 100%;
-
     padding: 18px 12px !important;
-
-    background: var(--panel-dark) !important;
     color: var(--text-main);
-
-    border: 1px solid var(--border-main) !important;
-    border-radius: 5px !important;
-
-    box-shadow: none;
-
     text-align: center;
-
-    transition:
-        background-color var(--transition-fast),
+    position: relative;
+    background: var(--panel-dark) !important;
+    border: 1px solid var(--border-main) !important;
+    border-radius: 3px !important;
+    box-shadow: inset 0 0 0 2px rgba(18, 22, 40, 0.65),
+        inset 0 0 0 3px rgba(161, 139, 199, 0.20),
+        0 3px 0 rgba(10, 12, 25, 0.55);
+    transition: background-color var(--transition-fast),
         border-color var(--transition-fast),
+        box-shadow var(--transition-fast),
         transform var(--transition-fast);
 }
 
 .character-card:hover {
     background: var(--panel-light) !important;
-
     border-color: var(--gold-main) !important;
-
+    box-shadow: inset 0 0 0 2px rgba(18, 22, 40, 0.70),
+        inset 0 0 0 3px rgba(229, 199, 122, 0.38),
+        0 3px 0 rgba(10, 12, 25, 0.60),
+        0 0 12px rgba(229, 199, 122, 0.12);
     transform: translateY(-2px);
 }
 
 /* 選中的角色 */
 .character-card.active,
 .character-card[aria-pressed="true"] {
-    background: #41446B !important;
-
-    border: 2px solid var(--purple-light) !important;
-
-    box-shadow:
-        0 0 0 2px rgba(161, 139, 199, 0.12);
+    background: #393D60 !important;
+    border: 2px solid var(--gold-main) !important;
+    box-shadow: inset 0 0 0 2px rgba(18, 22, 40, 0.70),
+        inset 0 0 0 3px rgba(229, 199, 122, 0.42),
+        0 0 0 1px rgba(229, 199, 122, 0.30),
+        0 0 14px rgba(229, 199, 122, 0.14);
 }
 
 /* 角色圖片 */
@@ -678,18 +671,16 @@ input:focus-visible {
     display: flex;
     align-items: center;
     justify-content: center;
-
     width: 100%;
     min-height: 220px;
-
     padding: 14px;
-
+    position: relative;
     background: var(--panel-dark);
-
-    border: none;
-    border-radius: 5px;
-
-    box-shadow: none;
+    border: 1px solid rgba(161, 139, 199, 0.45);
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 2px rgba(18, 22, 40, 0.65),
+        inset 0 0 0 3px rgba(161, 139, 199, 0.20),
+        0 3px 0 rgba(10, 12, 25, 0.45);
 }
 
 .preview-image-frame {
@@ -717,14 +708,12 @@ input:focus-visible {
 
 .preview-name-area h3 {
     margin: 0;
-
-    color: var(--gold-light);
-
     font-family: var(--font-chinese);
     font-size: 1.25rem;
     font-weight: 400;
-
     letter-spacing: 1px;
+    color: var(--gold-light);
+    text-shadow: 0 0 8px rgba(229, 199, 122, 0.22);
 }
 
 
@@ -734,20 +723,19 @@ input:focus-visible {
 ========================================================= */
 
 .character-dialogue {
+    position: relative;
     background: var(--panel-dark);
-
-    border: none !important;
-    border-radius: 5px !important;
-
-    box-shadow: none;
+    border: 1px solid rgba(161, 139, 199, 0.38) !important;
+    border-left: 3px solid var(--gold-main) !important;
+    border-radius: 3px !important;
+    box-shadow: inset 0 0 0 2px rgba(18, 22, 40, 0.35),
+        0 3px 0 rgba(10, 12, 25, 0.35);
 }
 
 .character-dialogue p {
     margin: 0;
-
-    color: var(--text-main);
-
     font-size: 0.9rem;
+    color: var(--text-main);
     line-height: 1.8;
 }
 
@@ -762,12 +750,11 @@ input:focus-visible {
 
 .status-title {
     margin-bottom: 14px;
-
-    color: var(--gold-light);
-
     font-family: var(--font-chinese);
     font-size: 1.05rem;
     font-weight: 400;
+    color: var(--gold-light);
+    text-shadow: 0 0 6px rgba(229, 199, 122, 0.15);
 }
 
 .status-item {
@@ -795,21 +782,21 @@ input:focus-visible {
 /* 能力值進度條 */
 .status-panel .progress {
     width: 100%;
-    height: 12px;
-
     overflow: hidden;
-
+    height: 12px;
     background: var(--bg-deep);
-
-    border: none;
-    border-radius: 3px;
+    border: 1px solid rgba(161, 139, 199, 0.45);
+    border-radius: 2px;
+    box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.25),
+        0 1px 0 rgba(229, 199, 122, 0.10);
 }
 
 .status-panel .progress-bar {
     height: 100%;
-    border-radius: 0;
-
     transition: width 0.3s ease;
+    border-radius: 0;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.15),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.18);
 }
 
 .program-bar {
@@ -981,7 +968,7 @@ input:focus-visible {
         min-height: 0;
     }
 
-    .character-list > .col-6 {
+    .character-list>.col-6 {
         min-height: 220px;
     }
 
@@ -1024,8 +1011,8 @@ input:focus-visible {
     .system-status {
         font-size: 0.6rem;
     }
-   
- 
+
+
     .panel {
         padding: 14px !important;
     }
@@ -1083,7 +1070,7 @@ input:focus-visible {
         justify-content: flex-start;
     }
 
-    
+
     .player-info-content .form-control {
         font-size: 0.85rem;
         padding: 8px 10px;
@@ -1094,29 +1081,68 @@ input:focus-visible {
         font-size: 0.8rem;
     }
 
+    /* 手機版｜背景身分單欄排列 */
     .character-list {
-        --bs-gutter-x: 10px;
-        --bs-gutter-y: 10px;
+        --bs-gutter-x: 12px;
+        --bs-gutter-y: 12px;
     }
 
-    .character-list > .col-6 {
-        min-height: 190px;
+    .character-list>.col-6 {
+        flex: 0 0 100%;
+        width: 100%;
+        max-width: 100%;
+        min-height: 0;
     }
 
-    .character-card-image {
-        min-height: 80px;
+    /* 左圖右文 */
+    .character-list .character-card {
+        display: grid !important;
+        grid-template-columns: minmax(76px, 110px) minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        align-content: center;
+        align-items: center;
+        column-gap: 16px;
+        row-gap: 6px;
+        min-height: 142px;
+        padding: 14px !important;
+        text-align: left;
     }
 
-    .character-card-image img {
-        max-height: 90px;
+    .character-list .character-card-image {
+        grid-column: 1;
+        grid-row: 1 / 3;
+        width: 100%;
+        min-height: 0;
+        margin: 0 !important;
     }
 
-    .character-card-name {
-        font-size: 0.82rem;
+    .character-list .character-card-image img {
+        width: 100%;
+        max-width: 110px;
+        max-height: 110px;
+        object-fit: contain;
     }
 
-    .character-card-description {
-        font-size: 0.7rem;
+    .character-list .character-card-name {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: end;
+        margin: 0;
+        font-size: 1rem;
+        line-height: 1.5;
+        text-align: left;
+    }
+
+    .character-list .character-card-description {
+        grid-column: 2;
+        grid-row: 2;
+        align-self: start;
+        margin: 0;
+        font-size: 0.85rem;
+        line-height: 1.7;
+        text-align: left !important;
+        justify-self: start;
+        width: 100%;
     }
 
     .character-preview {
@@ -1148,7 +1174,6 @@ input:focus-visible {
 }
 
 
-
 /* =========================================================
    17｜P1 奇幻 RPG 背景強化 V2
    Theme：Dark Fantasy Pixel RPG
@@ -1160,29 +1185,21 @@ body {
     background-color: var(--bg-dark);
 
     background-image:
-        radial-gradient(
-            ellipse at 12% 18%,
+        radial-gradient(ellipse at 12% 18%,
             rgba(145, 105, 210, 0.38) 0%,
             rgba(105, 75, 170, 0.18) 28%,
-            transparent 55%
-        ),
-        radial-gradient(
-            ellipse at 88% 72%,
+            transparent 55%),
+        radial-gradient(ellipse at 88% 72%,
             rgba(85, 125, 215, 0.32) 0%,
             rgba(70, 95, 175, 0.14) 32%,
-            transparent 58%
-        ),
-        radial-gradient(
-            ellipse at 50% 95%,
+            transparent 58%),
+        radial-gradient(ellipse at 50% 95%,
             rgba(125, 85, 175, 0.18) 0%,
-            transparent 50%
-        ),
-        linear-gradient(
-            180deg,
+            transparent 50%),
+        linear-gradient(180deg,
             #252A48 0%,
             #1B2038 50%,
-            #111525 100%
-        );
+            #111525 100%);
 
     background-attachment: fixed;
 }
@@ -1198,21 +1215,15 @@ body::before {
     z-index: 0;
 
     background-image:
-        radial-gradient(
-            circle,
+        radial-gradient(circle,
             rgba(241, 219, 163, 0.85) 1.5px,
-            transparent 2px
-        ),
-        radial-gradient(
-            circle,
+            transparent 2px),
+        radial-gradient(circle,
             rgba(196, 180, 224, 0.8) 1.5px,
-            transparent 2px
-        ),
-        radial-gradient(
-            circle,
+            transparent 2px),
+        radial-gradient(circle,
             rgba(145, 175, 230, 0.65) 1px,
-            transparent 1.5px
-        );
+            transparent 1.5px);
 
     background-size:
         155px 145px,
@@ -1240,11 +1251,9 @@ body::after {
     z-index: 0;
 
     background-image:
-        radial-gradient(
-            circle at 50% 35%,
+        radial-gradient(circle at 50% 35%,
             rgba(161, 139, 199, 0.18),
-            transparent 60%
-        );
+            transparent 60%);
 
     opacity: 0.8;
 
@@ -1252,10 +1261,7 @@ body::after {
 }
 
 /* 17.4｜讓遊戲內容顯示在背景上方 */
-.game-container {
-    position: relative;
-    z-index: 1;
-}
+
 
 /* 17.5｜星光緩慢閃爍 */
 @keyframes rpgStars {
@@ -1281,6 +1287,7 @@ body::after {
 
 /* 17.7｜減少動畫偏好 */
 @media (prefers-reduced-motion: reduce) {
+
     body::before,
     body::after {
         animation: none;
@@ -1359,29 +1366,6 @@ body::after {
    保留原本尺寸、排列與圖片設定
 ========================================================= */
 
-/* 19.1｜角色卡片：像素立體邊框 */
-.character-card {
-    position: relative;
-
-    /* 維持原本的深色背景 */
-    background: var(--panel-dark) !important;
-
-    /* RPG 雙層邊框 */
-    border: 1px solid var(--border-main) !important;
-    border-radius: 3px !important;
-
-    box-shadow:
-        inset 0 0 0 2px rgba(18, 22, 40, 0.65),
-        inset 0 0 0 3px rgba(161, 139, 199, 0.20),
-        0 3px 0 rgba(10, 12, 25, 0.55);
-
-    transition:
-        background-color var(--transition-fast),
-        border-color var(--transition-fast),
-        box-shadow var(--transition-fast),
-        transform var(--transition-fast);
-}
-
 /* 19.2｜卡片左上角：金色像素裝飾 */
 .character-card::before {
     content: "";
@@ -1416,34 +1400,6 @@ body::after {
     pointer-events: none;
 }
 
-/* 19.4｜滑鼠移入：金色高亮 */
-.character-card:hover {
-    background: var(--panel-light) !important;
-    border-color: var(--gold-main) !important;
-
-    box-shadow:
-        inset 0 0 0 2px rgba(18, 22, 40, 0.70),
-        inset 0 0 0 3px rgba(229, 199, 122, 0.38),
-        0 3px 0 rgba(10, 12, 25, 0.60),
-        0 0 12px rgba(229, 199, 122, 0.12);
-
-    transform: translateY(-2px);
-}
-
-/* 19.5｜已選取角色：金色 RPG 選取框 */
-.character-card.active,
-.character-card[aria-pressed="true"] {
-    background: #393D60 !important;
-
-    border: 2px solid var(--gold-main) !important;
-
-    box-shadow:
-        inset 0 0 0 2px rgba(18, 22, 40, 0.70),
-        inset 0 0 0 3px rgba(229, 199, 122, 0.42),
-        0 0 0 1px rgba(229, 199, 122, 0.30),
-        0 0 14px rgba(229, 199, 122, 0.14);
-}
-
 /* 19.6｜已選取角色：角飾亮起 */
 .character-card.active::before,
 .character-card.active::after,
@@ -1465,21 +1421,6 @@ body::after {
    20｜P1 右側角色預覽 RPG 美術強化
    保留原本排版、圖片尺寸與功能
 ========================================================= */
-
-/* 20.1｜角色圖片展示區 */
-.character-preview {
-    position: relative;
-
-    background: var(--panel-dark);
-
-    border: 1px solid rgba(161, 139, 199, 0.45);
-    border-radius: 3px;
-
-    box-shadow:
-        inset 0 0 0 2px rgba(18, 22, 40, 0.65),
-        inset 0 0 0 3px rgba(161, 139, 199, 0.20),
-        0 3px 0 rgba(10, 12, 25, 0.45);
-}
 
 /* 20.2｜左上角像素裝飾 */
 .character-preview::before {
@@ -1515,66 +1456,6 @@ body::after {
     pointer-events: none;
 }
 
-/* 20.4｜角色名稱 */
-.preview-name-area h3 {
-    color: var(--gold-light);
-
-    text-shadow:
-        0 0 8px rgba(229, 199, 122, 0.22);
-}
-
-/* 20.5｜黑色幽默台詞：RPG 對話框 */
-.character-dialogue {
-    position: relative;
-
-    background: var(--panel-dark);
-
-    border: 1px solid rgba(161, 139, 199, 0.38) !important;
-    border-left: 3px solid var(--gold-main) !important;
-    border-radius: 3px !important;
-
-    box-shadow:
-        inset 0 0 0 2px rgba(18, 22, 40, 0.35),
-        0 3px 0 rgba(10, 12, 25, 0.35);
-}
-
-/* 20.6｜台詞文字 */
-.character-dialogue p {
-    color: var(--text-main);
-    line-height: 1.8;
-}
-
-/* 20.7｜初始能力值標題 */
-.status-title {
-    color: var(--gold-light);
-
-    text-shadow:
-        0 0 6px rgba(229, 199, 122, 0.15);
-}
-
-/* 20.8｜能力值進度條外框 */
-.status-panel .progress {
-    height: 12px;
-
-    background: var(--bg-deep);
-
-    border: 1px solid rgba(161, 139, 199, 0.45);
-    border-radius: 2px;
-
-    box-shadow:
-        inset 0 2px 0 rgba(0, 0, 0, 0.25),
-        0 1px 0 rgba(229, 199, 122, 0.10);
-}
-
-/* 20.9｜能力值進度條：像素立體感 */
-.status-panel .progress-bar {
-    border-radius: 0;
-
-    box-shadow:
-        inset 0 2px 0 rgba(255, 255, 255, 0.15),
-        inset 0 -2px 0 rgba(0, 0, 0, 0.18);
-}
-
 /* 20.10｜保留原本三種能力值顏色 */
 .status-panel .program-bar {
     background: var(--status-program);
@@ -1593,22 +1474,6 @@ body::after {
    21｜P1 遊戲標題與導覽列 RPG 美術強化
    保留原本排版、字型與功能
 ========================================================= */
-
-/* 21.1｜Header：復古 RPG 視窗外框 */
-.game-header {
-    position: relative;
-
-    background: var(--bg-dark);
-
-    border: 1px solid var(--gold-dark) !important;
-    border-radius: 3px !important;
-
-    box-shadow:
-        inset 0 0 0 2px rgba(18, 22, 40, 0.75),
-        inset 0 0 0 3px rgba(229, 199, 122, 0.28),
-        0 4px 0 rgba(10, 12, 25, 0.55),
-        0 8px 18px rgba(0, 0, 0, 0.20);
-}
 
 /* 21.2｜Header 左上角裝飾 */
 .game-header::before {
@@ -1644,23 +1509,6 @@ body::after {
     pointer-events: none;
 }
 
-/* 21.4｜中文遊戲標題 */
-.game-logo h1 {
-    color: var(--gold-light);
-
-    text-shadow:
-        1px 2px 0 rgba(10, 12, 25, 0.85),
-        0 0 12px rgba(229, 199, 122, 0.18);
-}
-
-/* 21.5｜英文副標題 */
-.game-title-en {
-    color: var(--purple-light);
-
-    text-shadow:
-        0 0 6px rgba(161, 139, 199, 0.20);
-}
-
 /* =========================================================
    22｜P1 面板標題 Icon
 ========================================================= */
@@ -1682,14 +1530,7 @@ body::after {
 }
 
 
-/* 遊戲 Logo：圖示與中英文標題對齊 */
-.game-logo {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.game-logo > .panel-title-icon {
+.game-logo>.panel-title-icon {
     margin-right: 0;
     flex-shrink: 0;
 }
@@ -1719,6 +1560,7 @@ body::after {
 
     flex-shrink: 0;
 }
+
 /* =========================================================
    23｜HEADER 排行榜按鈕
 ========================================================= */
