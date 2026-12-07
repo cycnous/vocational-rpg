@@ -452,17 +452,20 @@ class GameController extends Controller
     {
         // 1. 生存排行榜資料 (前 20 名)
         $topPlayers = GameRecord::with('ending')
-            ->orderBy('final_code_power', 'desc')  // 第 1 優先：程式力最高
-            ->orderBy('final_liver_health', 'desc')       // 第 2 優先：同分時，比較健康的人贏
-            ->orderBy('final_san_value', 'desc')         // 第 3 優先：再同分，理智比較穩定的人贏
-            ->orderby('attendance_hours', 'asc')   // 第 4 優先: 再同分，請假時數越少的優先
-            ->orderBy('finished_at', 'asc')        // 第 5 優先：全同分時，越早破關達成的人贏
+            ->orderBy('final_code_power', 'desc')      // 第 1 優先：程式力最高
+            ->orderBy('final_liver_health', 'desc')    // 第 2 優先：同分時，健康值高者優先
+            ->orderBy('final_san_value', 'desc')       // 第 3 優先：再同分，理智值高者優先
+            ->orderBy('attendance_hours', 'asc')       // 第 4 優先：再同分，請假時數少者優先
+            ->orderBy('finished_at', 'asc')            // 第 5 優先：全同分時，越早達成者優先
             ->take(20)
             ->get();
 
-        // 2. 圖鑑與結局統計資料
+        // 2. 全站冒險統計與平均存活週數
         $totalGames = GameRecord::count();
+        $avgRaw = GameRecord::avg('final_week');
+        $avgSurvivalWeeks = $avgRaw !== null ? round((float) $avgRaw, 1) : 0.0;
 
+        // 3. 結局資料與達成統計
         $endings = Ending::all()->map(function ($ending) use ($totalGames) {
             $count = GameRecord::where('ending_id', $ending->id)->count();
             $ending->achievement_rate = $totalGames > 0 ? round(($count / $totalGames) * 100, 1) : 0;
@@ -470,10 +473,21 @@ class GameController extends Controller
             return $ending;
         });
 
+        // 4. 事件與分類／階段統計
         $events = Event::with('options')->get();
 
-        // 回傳同一個視圖
-        return view('codex', compact('topPlayers', 'totalGames', 'endings', 'events'));
+        $categoryCounts = $events->groupBy('event_type')->map->count();
+        $phaseCounts = $events->where('event_type', 'random')->groupBy('phase')->map->count();
+
+        return view('codex', compact(
+            'topPlayers',
+            'totalGames',
+            'avgSurvivalWeeks',
+            'endings',
+            'events',
+            'categoryCounts',
+            'phaseCounts'
+        ));
     }
 
     /**

@@ -18,17 +18,124 @@
     <!-- 全站共用樣式 -->
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 
-    <!-- P3 專屬樣式 -->
+    <!-- P4 專屬樣式 -->
     <link rel="stylesheet" href="{{ asset('css/p4.css') }}">
 </head>
 
 <body>
+    @php
+    $fallbackBgNames = [
+    'graduate' => '優化畢業生',
+    'laid_off' => '優化畢業生',
+    'beginner' => '轉職初心勇者',
+    'fresh_grad' => '轉職初心勇者',
+    'survivor' => '輪班星人倖存者',
+    'veteran' => '滿級重練大佬',
+    ];
+
+    $resolveBgName = function (?string $bgKey) use ($fallbackBgNames): string {
+    $key = $bgKey ?: 'graduate';
+    $fromConfig = config("game.backgrounds.{$key}.name");
+    if (!empty($fromConfig)) {
+    return preg_replace('/^【|】$/u', '', $fromConfig);
+    }
+    return $fallbackBgNames[$key] ?? $key;
+    };
+
+    $resolveAvatarFile = function (?string $bgKey): string {
+    $key = $bgKey ?: 'graduate';
+    return config("game.backgrounds.{$key}.avatar") ?? ($key . '.png');
+    };
+
+    $badgeByCode = [
+    'true' => 'S.png',
+    'normal' => 'A.png',
+    'meme' => 'C.png',
+    'bad_liver' => 'health.png',
+    'bad_san' => 'sanity.png',
+    'bad_attendance' => 'attendance.png',
+    'secret' => 'hidden.png',
+    ];
+
+    $resolveBadgeFile = function ($ending) use ($badgeByCode): string {
+    if (!empty($ending->file ?? null)) {
+    return $ending->file;
+    }
+    $code = $ending->record_code ?? 'true';
+    return $badgeByCode[$code] ?? 'S.png';
+    };
+
+    $rankColors = ['#E5C77C', '#C0CADB', '#C99168'];
+    $rankBgs = ['#40372D', '#303A50', '#403139'];
+    $podiumIndices = [1, 0, 2]; // 第二名、第一名、第三名
+
+    $catCounts = $categoryCounts ?? collect();
+    $pCounts = $phaseCounts ?? collect();
+
+    $categoryConfig = [
+    'random' => [
+    'title' => '一般事件',
+    'en' => 'RANDOM',
+    'icon' => 'dice',
+    'color' => '#8AB4DD',
+    'count' => (int) ($catCounts['random'] ?? 0),
+    ],
+    'main' => [
+    'title' => '主線事件',
+    'en' => 'MAIN QUEST',
+    'icon' => 'scroll',
+    'color' => '#E5C77C',
+    'count' => (int) ($catCounts['main'] ?? 0),
+    ],
+    'rescue' => [
+    'title' => '救援事件',
+    'en' => 'RESCUE',
+    'icon' => 'kit-medical',
+    'color' => '#85B69E',
+    'count' => (int) ($catCounts['rescue'] ?? 0),
+    ],
+    'secret' => [
+    'title' => '隱藏事件',
+    'en' => 'HIDDEN',
+    'icon' => 'star',
+    'color' => '#A18BC7',
+    'count' => (int) ($catCounts['secret'] ?? 0),
+    ],
+    ];
+
+    $totalEventSum = collect($categoryConfig)->sum('count');
+    $activeCategoryTypesCount = collect($categoryConfig)->where('count', '>', 0)->count();
+
+    $stageConfig = [
+    [
+    'title' => '新手適應期',
+    'week' => 'WEEK 01–04',
+    'icon' => 'seedling',
+    'color' => '#85B69E',
+    'count' => (int) ($pCounts['early'] ?? 0),
+    ],
+    [
+    'title' => '專案修羅場',
+    'week' => 'WEEK 05–09',
+    'icon' => 'laptop-code',
+    'color' => '#8AB4DD',
+    'count' => (int) ($pCounts['midterm'] ?? 0),
+    ],
+    [
+    'title' => '求職地獄週',
+    'week' => 'WEEK 10–12',
+    'icon' => 'flag',
+    'color' => '#A18BC7',
+    'count' => (int) ($pCounts['late'] ?? 0),
+    ],
+    ];
+    @endphp
+
     <div class="game-container container py-4 p4-page">
 
         <!-- ========================================
-         01. 共用遊戲標題列
-    ========================================= -->
-
+             01. 共用遊戲標題列
+        ========================================= -->
         <header class="game-header p-3 mb-3">
             <div class="game-title-bar d-flex align-items-center justify-content-between">
                 <div class="game-logo">
@@ -50,9 +157,8 @@
         </header>
 
         <!-- ========================================
-         02. 功能導覽頁籤
-    ========================================= -->
-
+             02. 功能導覽頁籤
+        ========================================= -->
         <nav class="p4-navigation">
             <ul class="nav nav-tabs p4-tabs" id="p4Tabs" role="tablist">
                 <li class="nav-item">
@@ -77,15 +183,13 @@
         </nav>
 
         <!-- ========================================
-         03. 主要內容區域
-    ========================================= -->
-
+             03. 主要內容區域
+        ========================================= -->
         <main class="tab-content" id="p4TabContent">
 
             <!-- ========================================
-             04. 生存排行榜
-        ========================================= -->
-
+                 04. 生存排行榜
+            ========================================= -->
             <div class="tab-pane fade show active" id="ranking-pane" role="tabpanel" aria-labelledby="ranking-tab">
 
                 <!-- 04-1. 榮耀冒險者 -->
@@ -95,25 +199,6 @@
                         榮耀冒險者
                     </h2>
                     <div class="row g-3 align-items-end" id="rankingPodium">
-                        @php
-                        $backgroundNames = [
-                        'graduate' => '優化畢業生',
-                        'beginner' => '轉職初心勇者',
-                        'survivor' => '輪班星人倖存者',
-                        'veteran' => '滿級重練大佬',
-                        ];
-                        $badgeFiles = [
-                        'true' => 'S.png',
-                        'normal' => 'A.png',
-                        'meme' => 'C.png',
-                        'bad_liver' => 'health.png',
-                        'bad_san' => 'sanity.png',
-                        'bad_attendance' => 'attendance.png',
-                        'secret' => 'hidden.png',
-                        ];
-                        $podiumIndices = [1, 0, 2]; // 對應順序：第二名(index 1)、第一名(index 0)、第三名(index 2)
-                        @endphp
-
                         @foreach($podiumIndices as $podiumPos)
                         @if(isset($topPlayers[$podiumPos]))
                         @php
@@ -122,11 +207,10 @@
                         $isFirst = $index === 0;
                         $rankIcon = $isFirst ? 'crown' : 'medal';
                         $rankNumber = str_pad($index + 1, 2, '0', STR_PAD_LEFT);
-                        $bgClassName = $backgroundNames[$player->background_class] ?? $player->background_class;
-                        $endingCode = $player->ending->record_code ?? 'true';
-                        $badgeFile = $badgeFiles[$endingCode] ?? 'S.png';
-                        $rankColors = ['#E5C77C', '#C0CADB', '#C99168'];
-                        $rankBgs = ['#40372D', '#303A50', '#403139'];
+                        $bgKey = $player->background_class ?? 'graduate';
+                        $bgClassName = $resolveBgName($bgKey);
+                        $avatarFile = $resolveAvatarFile($bgKey);
+                        $badgeFile = $player->ending ? $resolveBadgeFile($player->ending) : 'S.png';
                         @endphp
                         <div class="col-12 col-md-4 {{ $isFirst ? 'podium-first' : '' }}">
                             <article class="p4-themed p4-podium-card {{ $isFirst ? 'first' : '' }}" style="--accent: {{ $rankColors[$index] }}; --surface: {{ $rankBgs[$index] }};">
@@ -134,7 +218,7 @@
                                     <i class="fa-solid fa-{{ $rankIcon }}" aria-hidden="true"></i>
                                     {{ $rankNumber }}
                                 </div>
-                                <img class="p4-avatar" src="{{ asset('images/characters/avatars/' . $player->background_class . '.png') }}" alt="{{ $bgClassName }}">
+                                <img class="p4-avatar" src="{{ asset('images/characters/avatars/' . $avatarFile) }}" alt="{{ $bgClassName }}">
                                 <h3>{{ $player->player_name }}</h3>
                                 <small>{{ $bgClassName }}</small>
                                 <div class="p4-podium-ending" style="--accent: {{ $player->ending->color ?? '#E5C77C' }}">
@@ -197,17 +281,16 @@
                                     <th scope="col">完成時間</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody id="rankingTableBody">
                                 @forelse($topPlayers as $index => $player)
                                 @php
                                 $rankNumber = str_pad($index + 1, 2, '0', STR_PAD_LEFT);
-                                $rankColors = ['#E5C77C', '#C0CADB', '#C99168'];
-                                $rankBgs = ['#40372D', '#303A50', '#403139'];
                                 $rowColor = $rankBgs[$index] ?? '#292E49';
                                 $accentColor = $rankColors[$index] ?? '#B6B9CD';
-                                $bgClassName = $backgroundNames[$player->background_class] ?? $player->background_class;
-                                $endingCode = $player->ending->record_code ?? 'true';
-                                $badgeFile = $badgeFiles[$endingCode] ?? 'S.png';
+                                $bgKey = $player->background_class ?? 'graduate';
+                                $bgClassName = $resolveBgName($bgKey);
+                                $avatarFile = $resolveAvatarFile($bgKey);
+                                $badgeFile = $player->ending ? $resolveBadgeFile($player->ending) : 'S.png';
                                 @endphp
                                 <tr style="--row: {{ $rowColor }}; --accent: {{ $accentColor }};">
                                     <td>
@@ -218,7 +301,7 @@
                                     </td>
                                     <td>
                                         <div class="p4-table-player">
-                                            <img src="{{ asset('images/characters/avatars/' . $player->background_class . '.png') }}" alt="">
+                                            <img src="{{ asset('images/characters/avatars/' . $avatarFile) }}" alt="">
                                             <div>
                                                 {{ $player->player_name }}
                                                 <small>{{ $bgClassName }}</small>
@@ -253,9 +336,8 @@
             </div>
 
             <!-- ========================================
-             05. 事件圖鑑
-        ========================================= -->
-
+                 05. 事件圖鑑
+            ========================================= -->
             <div class="tab-pane fade" id="events-pane" role="tabpanel" aria-labelledby="events-tab">
                 <div class="row g-3">
                     <div class="col-12 col-lg-3">
@@ -265,14 +347,6 @@
                                 事件分類
                             </h2>
                             <div id="eventCategories" class="p4-category-list">
-                                @php
-                                $categoryConfig = [
-                                'random' => ['title' => '一般事件', 'en' => 'RANDOM', 'icon' => 'dice', 'color' => '#8AB4DD', 'count' => 45],
-                                'main' => ['title' => '主線事件', 'en' => 'MAIN QUEST', 'icon' => 'scroll', 'color' => '#E5C77C', 'count' => 3],
-                                'rescue' => ['title' => '救援事件', 'en' => 'RESCUE', 'icon' => 'kit-medical', 'color' => '#85B69E', 'count' => 1],
-                                'secret' => ['title' => '隱藏事件', 'en' => 'HIDDEN', 'icon' => 'star', 'color' => '#A18BC7', 'count' => 1],
-                                ];
-                                @endphp
                                 @foreach($categoryConfig as $catKey => $catInfo)
                                 <button type="button" class="p4-category-btn" data-category="{{ $catKey }}" aria-pressed="false" style="--accent: {{ $catInfo['color'] }}">
                                     <i class="fa-solid fa-{{ $catInfo['icon'] }}" aria-hidden="true"></i>
@@ -287,7 +361,7 @@
 
                             <div class="p4-total">
                                 事件圖鑑總數
-                                <strong id="totalEventCount">50</strong>
+                                <strong id="totalEventCount">{{ $totalEventSum }}</strong>
                                 <small>TOTAL EVENTS</small>
                             </div>
                         </aside>
@@ -298,45 +372,21 @@
                                 冒險階段
                             </h2>
                             <div id="adventurePhases">
-                                <div class="p4-stage" style="--accent: #85B69E">
+                                @foreach($stageConfig as $stage)
+                                <div class="p4-stage" style="--accent: {{ $stage['color'] }}">
                                     <div class="p4-stage-head">
-                                        <div class="p4-stage-icon"><i class="fa-solid fa-seedling" aria-hidden="true"></i></div>
+                                        <div class="p4-stage-icon"><i class="fa-solid fa-{{ $stage['icon'] }}" aria-hidden="true"></i></div>
                                         <div class="p4-stage-info">
-                                            <span>新手適應期</span>
-                                            <small>WEEK 01–04</small>
+                                            <span>{{ $stage['title'] }}</span>
+                                            <small>{{ $stage['week'] }}</small>
                                         </div>
                                     </div>
                                     <div class="p4-stage-count">
                                         <span>一般事件</span>
-                                        <strong>15<small>題</small></strong>
+                                        <strong>{{ $stage['count'] }}<small>題</small></strong>
                                     </div>
                                 </div>
-                                <div class="p4-stage" style="--accent: #8AB4DD">
-                                    <div class="p4-stage-head">
-                                        <div class="p4-stage-icon"><i class="fa-solid fa-laptop-code" aria-hidden="true"></i></div>
-                                        <div class="p4-stage-info">
-                                            <span>專案修羅場</span>
-                                            <small>WEEK 05–09</small>
-                                        </div>
-                                    </div>
-                                    <div class="p4-stage-count">
-                                        <span>一般事件</span>
-                                        <strong>17<small>題</small></strong>
-                                    </div>
-                                </div>
-                                <div class="p4-stage" style="--accent: #A18BC7">
-                                    <div class="p4-stage-head">
-                                        <div class="p4-stage-icon"><i class="fa-solid fa-flag" aria-hidden="true"></i></div>
-                                        <div class="p4-stage-info">
-                                            <span>求職地獄週</span>
-                                            <small>WEEK 10–12</small>
-                                        </div>
-                                    </div>
-                                    <div class="p4-stage-count">
-                                        <span>一般事件</span>
-                                        <strong>13<small>題</small></strong>
-                                    </div>
-                                </div>
+                                @endforeach
                             </div>
                             <small class="p4-note">十二週・三個冒險階段</small>
                         </aside>
@@ -364,12 +414,12 @@
                                     </div>
                                     <div class="p4-archive-stat">
                                         <i class="fa-solid fa-scroll"></i>
-                                        <strong>50</strong>
+                                        <strong>{{ $totalEventSum }}</strong>
                                         <span>收錄事件</span>
                                     </div>
                                     <div class="p4-archive-stat">
                                         <i class="fa-solid fa-layer-group"></i>
-                                        <strong>4</strong>
+                                        <strong>{{ $activeCategoryTypesCount }}</strong>
                                         <span>事件類型</span>
                                     </div>
                                 </div>
@@ -428,9 +478,9 @@
                                                 <div class="p4-event-description">{{ $event->description }}</div>
 
                                                 <h4><i class="fa-solid fa-code-branch" aria-hidden="true"></i> 事件選項</h4>
-                                                @foreach($event->options as $optIndex =>$option)
+                                                @foreach($event->options as $optIndex => $option)
                                                 @php
-                                                $letter = chr(65 +$optIndex);
+                                                $letter = chr(65 + $optIndex);
                                                 @endphp
                                                 <div class="p4-option">
                                                     <b>{{ $letter }}</b>
@@ -439,8 +489,8 @@
                                                         <small style="color: #85B69E">
                                                             <i class="fa-solid fa-terminal" aria-hidden="true"></i>
                                                             @if($option->code_power_change > 0) 技術提升 @endif
-                                                            @if($option->san_change < 0 ||$option->liver_change < 0) 消耗身心 @endif
-                                                                    @if($option->san_change > 0 ||$option->liver_change > 0) 狀態恢復 @endif
+                                                            @if($option->san_change < 0 || $option->liver_change < 0) 消耗身心 @endif
+                                                                    @if($option->san_change > 0 || $option->liver_change > 0) 狀態恢復 @endif
                                                         </small>
                                                     </div>
                                                 </div>
@@ -462,99 +512,124 @@
             </div>
 
             <!-- ========================================
-             06. 結局圖鑑
-        ========================================= -->
-
+                 06. 結局圖鑑
+            ========================================= -->
             <div class="tab-pane fade" id="endings-pane" role="tabpanel" aria-labelledby="endings-tab">
+                @php
+                $totalGamesCount = $totalGames;
+                $sEndingModel = $endings->firstWhere('record_code', 'true');
+                $hiddenEndingModel = $endings->firstWhere('record_code', 'secret');
+                $sCount = $sEndingModel ? $sEndingModel->total_achieved : 0;
+                $hiddenCount = $hiddenEndingModel ? $hiddenEndingModel->total_achieved : 0;
+
+                $completedCount = $endings->filter(fn($e) => in_array($e->record_code, ['true', 'normal', 'meme']))->sum('total_achieved');
+                $completionRate = $totalGamesCount > 0 ? round(($completedCount / $totalGamesCount) * 100, 1) : 0;
+                $sRate = $totalGamesCount > 0 ? round(($sCount / $totalGamesCount) * 100, 1) : 0;
+                $hiddenRate = $totalGamesCount > 0 ? round(($hiddenCount / $totalGamesCount) * 100, 1) : 0;
+
+                $avgSurvival = $avgSurvivalWeeks ?? 0.0;
+                $popularEnding = ($endings->max('total_achieved') ?? 0) > 0
+                ? $endings->sortByDesc('total_achieved')->first()
+                : null;
+                $totalEndingTypesCount = $endings->count();
+                @endphp
+
                 <section class="p4-panel">
                     <h2 class="p4-panel-title">
                         <i class="fa-solid fa-map"></i>
                         冒險成就統計
                     </h2>
                     <div class="row g-3" id="achievementGrid">
-                        @php
-                        $totalGamesCount =$totalGames;
-                        $sEndingModel = $endings->firstWhere('record_code', 'true');$hiddenEndingModel = $endings->firstWhere('record_code', 'secret');$sCount = $sEndingModel ? $sEndingModel->total_achieved : 0;
-                        $hiddenCount = $hiddenEndingModel ? $hiddenEndingModel->total_achieved : 0;
-
-                        $completedCount =$endings->filter(fn($e) => in_array($e->record_code, ['true', 'normal', 'meme']))->sum('total_achieved');
-                        $completionRate =$totalGamesCount > 0 ? round(($completedCount / $totalGamesCount) * 100, 1) : 0;
-                        $sRate =$totalGamesCount > 0 ? round(($sCount / $totalGamesCount) * 100, 1) : 0;
-                        $hiddenRate =$totalGamesCount > 0 ? round(($hiddenCount / $totalGamesCount) * 100, 1) : 0;
-
-                        $popularEnding =$endings->sortByDesc('total_achieved')->first();
-                        @endphp
-
                         <div class="col-12 col-sm-6 col-lg-4">
                             <article class="p4-achievement" style="--accent: #E5C77C">
                                 <div class="p4-achievement-title"><i class="fa-solid fa-users"></i><span>累積冒險紀錄</span></div>
                                 <i class="fa-solid fa-users watermark" aria-hidden="true"></i>
                                 <div class="p4-achievement-content">
-                                    <strong class="p4-achievement-value"><span>{{ $totalGamesCount }}</span><span class="p4-achievement-unit">次</span></strong>
+                                    <strong class="p4-achievement-value">
+                                        <span data-count-up data-target="{{ $totalGamesCount }}" data-decimals="0" data-suffix="">{{ $totalGamesCount }}</span>
+                                        <span class="p4-achievement-unit">次</span>
+                                    </strong>
                                     <div class="p4-achievement-subtitle"></div>
                                 </div>
                                 <small class="p4-achievement-en">TOTAL ADVENTURES</small>
                             </article>
                         </div>
+
                         <div class="col-12 col-sm-6 col-lg-4">
                             <article class="p4-achievement" style="--accent: #85B69E">
                                 <div class="p4-achievement-title"><i class="fa-solid fa-flag"></i><span>冒險結訓率</span></div>
                                 <i class="fa-solid fa-flag watermark" aria-hidden="true"></i>
                                 <div class="p4-achievement-content">
-                                    <strong class="p4-achievement-value"><span>{{ $completionRate }}%</span></strong>
+                                    <strong class="p4-achievement-value">
+                                        <span data-count-up data-target="{{ $completionRate }}" data-decimals="1" data-suffix="%">{{ $completionRate }}%</span>
+                                    </strong>
                                     <div class="p4-achievement-subtitle"></div>
                                 </div>
                                 <small class="p4-achievement-en">COMPLETION RATE</small>
                             </article>
                         </div>
+
                         <div class="col-12 col-sm-6 col-lg-4">
                             <article class="p4-achievement" style="--accent: #8AB4DD">
                                 <div class="p4-achievement-title"><i class="fa-solid fa-calendar-days"></i><span>平均存活週數</span></div>
                                 <i class="fa-solid fa-calendar-days watermark" aria-hidden="true"></i>
                                 <div class="p4-achievement-content">
-                                    <strong class="p4-achievement-value"><span>9.8</span><span class="p4-achievement-unit">週</span></strong>
+                                    <strong class="p4-achievement-value">
+                                        <span data-count-up data-target="{{ $avgSurvival }}" data-decimals="1" data-suffix="">{{ $avgSurvival }}</span>
+                                        <span class="p4-achievement-unit">週</span>
+                                    </strong>
                                     <div class="p4-achievement-subtitle"></div>
                                 </div>
                                 <small class="p4-achievement-en">AVERAGE SURVIVAL</small>
                             </article>
                         </div>
+
                         <div class="col-12 col-sm-6 col-lg-4">
                             <article class="p4-achievement" style="--accent: {{ $popularEnding->color ?? '#E5C77C' }}">
                                 <div class="p4-achievement-title"><i class="fa-solid fa-trophy"></i><span>最熱門結局</span></div>
                                 <i class="fa-solid fa-trophy watermark" aria-hidden="true"></i>
                                 <div class="p4-achievement-content">
-                                    <strong class="p4-achievement-value"><span>TOP</span></strong>
+                                    <strong class="p4-achievement-value">
+                                        <span>{{ $popularEnding ? 'TOP' : '—' }}</span>
+                                    </strong>
                                     <div class="p4-achievement-subtitle">{{ $popularEnding->title ?? '尚無冒險紀錄' }}</div>
                                 </div>
                                 <small class="p4-achievement-en">MOST COMMON ENDING</small>
                             </article>
                         </div>
+
                         <div class="col-12 col-sm-6 col-lg-4">
                             <article class="p4-achievement" style="--accent: #E5C77C">
                                 <div class="p4-achievement-title"><i class="fa-solid fa-crown"></i><span>S 級結局達成率</span></div>
                                 <i class="fa-solid fa-crown watermark" aria-hidden="true"></i>
                                 <div class="p4-achievement-content">
-                                    <strong class="p4-achievement-value"><span>{{ $sRate }}%</span></strong>
+                                    <strong class="p4-achievement-value">
+                                        <span data-count-up data-target="{{ $sRate }}" data-decimals="1" data-suffix="%">{{ $sRate }}%</span>
+                                    </strong>
                                     <div class="p4-achievement-subtitle"></div>
                                 </div>
                                 <small class="p4-achievement-en">S RANK RATE</small>
                             </article>
                         </div>
+
                         <div class="col-12 col-sm-6 col-lg-4">
                             <article class="p4-achievement" style="--accent: #A18BC7">
                                 <div class="p4-achievement-title"><i class="fa-solid fa-star"></i><span>隱藏結局達成率</span></div>
                                 <i class="fa-solid fa-star watermark" aria-hidden="true"></i>
                                 <div class="p4-achievement-content">
-                                    <strong class="p4-achievement-value"><span>{{ $hiddenRate }}%</span></strong>
+                                    <strong class="p4-achievement-value">
+                                        <span data-count-up data-target="{{ $hiddenRate }}" data-decimals="1" data-suffix="%">{{ $hiddenRate }}%</span>
+                                    </strong>
                                     <div class="p4-achievement-subtitle"></div>
                                 </div>
                                 <small class="p4-achievement-en">HIDDEN ENDING RATE</small>
                             </article>
                         </div>
                     </div>
-                    <p class="p4-note">◇ 結局圖鑑共 7 種結局 ◇<br>以上統計為全站冒險紀錄，非個人遊戲進度。</p>
+                    <p class="p4-note">◇ 結局圖鑑共 {{ $totalEndingTypesCount }} 種結局 ◇<br>以上統計為全站冒險紀錄，非個人遊戲進度。</p>
                 </section>
 
+                <!-- 一般結局 -->
                 <section class="p4-panel">
                     <h2 class="p4-panel-title">
                         <i class="fa-solid fa-trophy"></i>
@@ -563,11 +638,12 @@
                     <div class="row g-3" id="normalEndingGrid">
                         @foreach($endings->whereIn('record_code', ['true', 'normal', 'meme']) as $ending)
                         @php
-                        $badgeMap = ['true' => 'S.png', 'normal' => 'A.png', 'meme' => 'C.png'];$badgeFile = $badgeMap[$ending->record_code] ?? 'S.png';
-                        $rate =$totalGames > 0 ? round(($ending->total_achieved / $totalGames) * 100, 1) : 0;
+                        $badgeFile = $resolveBadgeFile($ending);
+                        $accentColor = $ending->color ?? '#E5C77C';
+                        $rate = $ending->achievement_rate ?? ($totalGames > 0 ? round(($ending->total_achieved / $totalGames) * 100, 1) : 0);
                         @endphp
                         <div class="col-12 col-lg-4">
-                            <article class="p4-themed p4-ending-card" style="--accent: #E5C77C; --surface: #40372D;">
+                            <article class="p4-themed p4-ending-card" style="--accent: {{ $accentColor }}; --surface: #40372D;">
                                 <img class="p4-ending-badge" src="{{ asset('images/badge/' . $badgeFile) }}" alt="結局徽章">
                                 <h3>{{ $ending->title }}</h3>
                                 <img class="p4-scene" src="{{ asset('images/endings/' . $badgeFile) }}" alt="結局場景" loading="lazy">
@@ -590,6 +666,7 @@
                     </div>
                 </section>
 
+                <!-- 提前終止結局 -->
                 <section class="p4-panel">
                     <h2 class="p4-panel-title">
                         <i class="fa-solid fa-hourglass"></i>
@@ -598,11 +675,12 @@
                     <div class="row g-3" id="terminatedEndingGrid">
                         @foreach($endings->whereIn('record_code', ['bad_liver', 'bad_san', 'bad_attendance']) as $ending)
                         @php
-                        $badgeMap = ['bad_liver' => 'health.png', 'bad_san' => 'sanity.png', 'bad_attendance' => 'attendance.png'];$badgeFile = $badgeMap[$ending->record_code] ?? 'health.png';
-                        $rate =$totalGames > 0 ? round(($ending->total_achieved / $totalGames) * 100, 1) : 0;
+                        $badgeFile = $resolveBadgeFile($ending);
+                        $accentColor = $ending->color ?? '#DF818B';
+                        $rate = $ending->achievement_rate ?? ($totalGames > 0 ? round(($ending->total_achieved / $totalGames) * 100, 1) : 0);
                         @endphp
                         <div class="col-12 col-lg-4">
-                            <article class="p4-themed p4-ending-card" style="--accent: #DF818B; --surface: #422B38;">
+                            <article class="p4-themed p4-ending-card" style="--accent: {{ $accentColor }}; --surface: #422B38;">
                                 <img class="p4-ending-badge" src="{{ asset('images/badge/' . $badgeFile) }}" alt="結局徽章">
                                 <h3>{{ $ending->title }}</h3>
                                 <img class="p4-scene" src="{{ asset('images/endings/' . $badgeFile) }}" alt="結局場景" loading="lazy">
@@ -625,6 +703,7 @@
                     </div>
                 </section>
 
+                <!-- 隱藏結局 -->
                 <section class="p4-panel">
                     <h2 class="p4-panel-title">
                         <i class="fa-solid fa-star"></i>
@@ -632,14 +711,17 @@
                     </h2>
                     <div id="hiddenEndingCard">
                         @php
-                        $hiddenEnding = $endings->firstWhere('record_code', 'secret');$isUnlocked = $hiddenEnding &&$hiddenEnding->total_achieved > 0;
-                        $rate =$totalGames > 0 ? round((($hiddenEnding->total_achieved ?? 0) / $totalGames) * 100, 1) : 0;
+                        $hiddenEnding = $endings->firstWhere('record_code', 'secret');
+                        $isUnlocked = $hiddenEnding && $hiddenEnding->total_achieved > 0;
+                        $hiddenBadgeFile = $hiddenEnding ? $resolveBadgeFile($hiddenEnding) : 'hidden.png';
+                        $hiddenAccent = $isUnlocked ? ($hiddenEnding->color ?? '#E5C77C') : '#E5C77C';
+                        $rate = $hiddenEnding->achievement_rate ?? ($totalGames > 0 ? round((($hiddenEnding->total_achieved ?? 0) / $totalGames) * 100, 1) : 0);
                         @endphp
-                        <article class="p4-themed p4-hidden" style="--accent: #E5C77C; --surface: #39294F;">
+                        <article class="p4-themed p4-hidden" style="--accent: {{ $hiddenAccent }}; --surface: #39294F;">
                             <div class="row g-3 align-items-center">
                                 <div class="col-12 col-md-5">
                                     @if($isUnlocked)
-                                    <img class="p4-scene" src="{{ asset('images/endings/hidden.png') }}" alt="隱藏結局場景" loading="lazy">
+                                    <img class="p4-scene" src="{{ asset('images/endings/' . $hiddenBadgeFile) }}" alt="隱藏結局場景" loading="lazy">
                                     @else
                                     <div class="p4-hidden-placeholder"><i class="fa-solid fa-lock" aria-hidden="true"></i></div>
                                     @endif
@@ -647,7 +729,7 @@
                                 <div class="col-12 col-md-7">
                                     <div class="p4-hidden-heading">
                                         @if($isUnlocked)
-                                        <img class="p4-ending-badge" src="{{ asset('images/badge/hidden.png') }}" alt="結局徽章">
+                                        <img class="p4-ending-badge" src="{{ asset('images/badge/' . $hiddenBadgeFile) }}" alt="結局徽章">
                                         @else
                                         <i class="fa-solid fa-lock text-warning fs-3"></i>
                                         @endif
@@ -684,9 +766,8 @@
         </main>
 
         <!-- ========================================
-         07. 底部操作區域
-    ========================================= -->
-
+             07. 底部操作區域
+        ========================================= -->
         <footer class="p4-footer">
             <div class="p4-footer-divider">
                 <span></span>
@@ -705,84 +786,229 @@
     </div>
 
     <!-- ========================================
-     08. JavaScript
-========================================= -->
+         08. JavaScript
+    ========================================= -->
     <script src="{{ asset('js/bootstrap.min.js') }}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+            /* -------------------------------------------------
+               A. 事件圖鑑篩選（分類 + 階段 + 關鍵字合併）
+            ------------------------------------------------- */
+            let currentCategory = 'all';
+            let currentPhase = 'all';
+
             const searchInput = document.getElementById('eventSearch');
-            if (searchInput) {
-                searchInput.addEventListener('input', function() {
-                    const keyword = this.value.trim().toLowerCase();
-                    const items = document.querySelectorAll('#eventAccordion .p4-event-item');
-                    let visibleCount = 0;
-                    items.forEach(item => {
-                        const nameEl = item.querySelector('.event-name');
-                        const text = nameEl ? nameEl.textContent.toLowerCase() : '';
-                        const match = text.includes(keyword);
-                        item.style.display = match ? '' : 'none';
-                        if (match) visibleCount++;
-                    });
-                    const countEl = document.getElementById('filteredEventCount');
-                    if (countEl) countEl.textContent = visibleCount;
-                });
-            }
-
             const resetBtn = document.getElementById('resetEventFilters');
-            if (resetBtn) {
-                resetBtn.addEventListener('click', function() {
-                    if (searchInput) searchInput.value = '';
-                    const items = document.querySelectorAll('#eventAccordion .p4-event-item');
-                    items.forEach(item => item.style.display = '');
-                    const countEl = document.getElementById('filteredEventCount');
-                    if (countEl) countEl.textContent = items.length;
+            const categoryBtns = document.querySelectorAll('.p4-category-btn');
+            const phaseBtns = document.querySelectorAll('.p4-phase-btn');
+            const phaseFiltersWrap = document.getElementById('eventPhaseFilters');
+            const eventItems = Array.from(document.querySelectorAll('#eventAccordion .p4-event-item'));
+            const filteredCountEl = document.getElementById('filteredEventCount');
+
+            function applyEventFilters() {
+                const keyword = searchInput ? searchInput.value.trim().toLowerCase() : '';
+                let visibleCount = 0;
+
+                if (phaseFiltersWrap) {
+                    phaseFiltersWrap.hidden = currentCategory !== 'all' && currentCategory !== 'random';
+                }
+
+                categoryBtns.forEach(btn => {
+                    const isActive = btn.dataset.category === currentCategory;
+                    btn.classList.toggle('active', isActive);
+                    btn.setAttribute('aria-pressed', String(isActive));
                 });
+
+                phaseBtns.forEach(btn => {
+                    const isActive = btn.dataset.phase === currentPhase;
+                    btn.classList.toggle('active', isActive);
+                    btn.setAttribute('aria-pressed', String(isActive));
+                });
+
+                eventItems.forEach(item => {
+                    const itemType = item.dataset.type || '';
+                    const itemPhase = item.dataset.phase || '';
+                    const nameEl = item.querySelector('.event-name');
+                    const titleText = nameEl ? nameEl.textContent.toLowerCase() : '';
+
+                    const matchCategory = currentCategory === 'all' || itemType === currentCategory;
+                    const matchPhase = currentPhase === 'all' || itemPhase === currentPhase;
+                    const matchKeyword = !keyword || titleText.includes(keyword);
+
+                    const isMatch = matchCategory && matchPhase && matchKeyword;
+                    item.style.display = isMatch ? '' : 'none';
+                    if (isMatch) visibleCount++;
+                });
+
+                if (filteredCountEl) {
+                    filteredCountEl.textContent = visibleCount;
+                }
             }
 
-            const categoryBtns = document.querySelectorAll('.p4-category-btn');
             categoryBtns.forEach(btn => {
                 btn.addEventListener('click', function() {
-                    categoryBtns.forEach(b => b.classList.remove('active'));
-                    this.classList.add('active');
-                    const targetType = this.getAttribute('data-category');
-                    const items = document.querySelectorAll('#eventAccordion .p4-event-item');
-                    let visibleCount = 0;
-                    items.forEach(item => {
-                        const itemType = item.getAttribute('data-type');
-                        const match = (targetType === 'all' || itemType === targetType || (targetType === 'random' && itemType === 'random'));
-                        item.style.display = match ? '' : 'none';
-                        if (match) visibleCount++;
-                    });
-                    const countEl = document.getElementById('filteredEventCount');
-                    if (countEl) countEl.textContent = visibleCount;
+                    const selected = this.dataset.category;
+                    currentCategory = currentCategory === selected ? 'all' : selected;
+                    currentPhase = 'all';
+                    applyEventFilters();
                 });
             });
 
-            const phaseBtns = document.querySelectorAll('.p4-phase-btn');
             phaseBtns.forEach(btn => {
                 btn.addEventListener('click', function() {
-                    phaseBtns.forEach(b => {
-                        b.classList.remove('active');
-                        b.setAttribute('aria-pressed', 'false');
-                    });
-                    this.classList.add('active');
-                    this.setAttribute('aria-pressed', 'true');
-
-                    const targetPhase = this.getAttribute('data-phase');
-                    const items = document.querySelectorAll('#eventAccordion .p4-event-item');
-                    let visibleCount = 0;
-
-                    items.forEach(item => {
-                        const itemPhase = item.getAttribute('data-phase');
-                        const match = (targetPhase === 'all' || itemPhase === targetPhase);
-                        item.style.display = match ? '' : 'none';
-                        if (match) visibleCount++;
-                    });
-
-                    const countEl = document.getElementById('filteredEventCount');
-                    if (countEl) countEl.textContent = visibleCount;
+                    currentPhase = this.dataset.phase || 'all';
+                    applyEventFilters();
                 });
             });
+
+            if (searchInput) {
+                searchInput.addEventListener('input', applyEventFilters);
+            }
+
+            if (resetBtn) {
+                resetBtn.addEventListener('click', function() {
+                    currentCategory = 'all';
+                    currentPhase = 'all';
+                    if (searchInput) searchInput.value = '';
+                    applyEventFilters();
+                });
+            }
+
+            applyEventFilters();
+
+            /* -------------------------------------------------
+               B. 排行榜固定三筆可視高度計算
+            ------------------------------------------------- */
+            function updateRankingScrollHeight() {
+                const tableBody = document.getElementById('rankingTableBody');
+                if (!tableBody) return;
+
+                const table = tableBody.closest('table');
+                const scrollArea = table ? table.closest('.table-responsive') : null;
+                if (!table || !scrollArea) return;
+
+                if (table.getBoundingClientRect().height === 0) return;
+
+                const visibleRows = Array.from(tableBody.rows).slice(0, 3);
+                if (visibleRows.length === 0) return;
+
+                const lastVisibleRow = visibleRows[visibleRows.length - 1];
+                const contentHeight = lastVisibleRow.getBoundingClientRect().bottom - table.getBoundingClientRect().top;
+                const scrollbarHeight = scrollArea.offsetHeight - scrollArea.clientHeight;
+                const scrollHeight = Math.ceil(contentHeight + scrollbarHeight);
+
+                scrollArea.style.setProperty('--ranking-scroll-height', `${scrollHeight}px`);
+            }
+
+            /* -------------------------------------------------
+               C. 冒險成就統計數字跳動動畫（300ms 延遲 / 2000ms EaseOutCubic）
+            ------------------------------------------------- */
+            let achievementAnimationFrame = null;
+            let achievementAnimationTimer = null;
+            const achievementAnimationDelay = 300;
+            const achievementAnimationDuration = 2000;
+
+            function stopAchievementAnimation() {
+                if (achievementAnimationFrame !== null) {
+                    cancelAnimationFrame(achievementAnimationFrame);
+                    achievementAnimationFrame = null;
+                }
+                if (achievementAnimationTimer !== null) {
+                    clearTimeout(achievementAnimationTimer);
+                    achievementAnimationTimer = null;
+                }
+            }
+
+            function formatAnimatedValue(value, decimals, suffix) {
+                if (decimals === 0) {
+                    return Math.floor(value) + suffix;
+                }
+                return Number(value).toFixed(decimals) + suffix;
+            }
+
+            function playAchievementAnimation() {
+                stopAchievementAnimation();
+
+                const achievementGrid = document.getElementById('achievementGrid');
+                if (!achievementGrid) return;
+
+                const counters = Array.from(achievementGrid.querySelectorAll('[data-count-up]'));
+                if (counters.length === 0) return;
+
+                const items = counters.map(element => ({
+                    element,
+                    target: Number(element.dataset.target) || 0,
+                    decimals: Number(element.dataset.decimals || 0),
+                    suffix: element.dataset.suffix || ''
+                }));
+
+                const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (reducedMotion) {
+                    items.forEach(item => {
+                        item.element.textContent = formatAnimatedValue(item.target, item.decimals, item.suffix);
+                    });
+                    return;
+                }
+
+                items.forEach(item => {
+                    item.element.textContent = formatAnimatedValue(0, item.decimals, item.suffix);
+                });
+
+                achievementAnimationTimer = setTimeout(() => {
+                    achievementAnimationTimer = null;
+                    let startTime = null;
+
+                    function animate(currentTime) {
+                        if (startTime === null) startTime = currentTime;
+                        const elapsed = currentTime - startTime;
+                        const progress = Math.min(elapsed / achievementAnimationDuration, 1);
+                        const easedProgress = 1 - Math.pow(1 - progress, 3);
+
+                        items.forEach(item => {
+                            const currentValue = progress >= 1 ? item.target : item.target * easedProgress;
+                            item.element.textContent = formatAnimatedValue(currentValue, item.decimals, item.suffix);
+                        });
+
+                        if (progress < 1) {
+                            achievementAnimationFrame = requestAnimationFrame(animate);
+                        } else {
+                            achievementAnimationFrame = null;
+                        }
+                    }
+
+                    achievementAnimationFrame = requestAnimationFrame(animate);
+                }, achievementAnimationDelay);
+            }
+
+            /* -------------------------------------------------
+               D. 頁籤切換與視窗/字型事件監聽
+            ------------------------------------------------- */
+            document.addEventListener('shown.bs.tab', function(event) {
+                const target = event.target.getAttribute('data-bs-target') || event.target.getAttribute('href');
+
+                if (target === '#endings-pane') {
+                    playAchievementAnimation();
+                } else {
+                    stopAchievementAnimation();
+                }
+
+                if (target === '#ranking-pane') {
+                    requestAnimationFrame(updateRankingScrollHeight);
+                }
+            });
+
+            window.addEventListener('resize', () => requestAnimationFrame(updateRankingScrollHeight));
+            window.addEventListener('load', updateRankingScrollHeight);
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(updateRankingScrollHeight);
+            }
+
+            requestAnimationFrame(updateRankingScrollHeight);
+
+            const endingsPane = document.getElementById('endings-pane');
+            if (endingsPane && endingsPane.classList.contains('active')) {
+                playAchievementAnimation();
+            }
         });
     </script>
 </body>
