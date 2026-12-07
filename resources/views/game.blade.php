@@ -186,8 +186,14 @@
                                 <img id="adventure-player-image" src="{{ asset('images/characters/avatars/graduate.png') }}" alt="目前玩家的角色頭像" class="img-fluid">
                             </div>
                             <div class="adventure-player-identity">
-                                <h3 id="adventure-player-name" class="h6 mb-1">{{ $player->name }}</h3>
-                                <p id="adventure-player-background" class="mb-0">{{ $player->background_class }}</p>
+                                <h3 id="adventure-player-name" class="h6 mb-1">{{ $player->player_name }}</h3>
+                                <!-- <p id="adventure-player-background" class="mb-0">{{ $player->background_class }}</p> -->
+                                @php
+                                $backgrounds = config('game.backgrounds', []);
+                                $backgroundName = $backgrounds[$player->background_class]['name'] ?? $player->background_class;
+                                @endphp
+
+                                <p id="adventure-player-background" class="mb-0">{{ $backgroundName }}</p>
                             </div>
                         </div>
 
