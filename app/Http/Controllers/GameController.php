@@ -188,8 +188,20 @@ class GameController extends Controller
         logger("【makeChoice 玩家當前狀態】", $player->toArray());
 
         $option = EventOption::with('event')->findOrFail($optionId);
+        $event = $option->event;
+
+        // 如果是救援事件，先檢查剩餘救援次數，避免在無法救援時誤寫紀錄
+        if ($event && $event->event_type === 'rescue' && $player->rescue_chances <= 0) {
+            return response()->json([
+                'success' => false,
+                'message' => '你的救援次數已經用完啦！'
+            ], 422);
+        }
 
         $triggered = json_decode($player->triggered_events ?? '[]', true);
+        if (!is_array($triggered)) {
+            $triggered = [];
+        }
         if ($option->event_id && !in_array($option->event_id, $triggered)) {
             $triggered[] = $option->event_id;
             $player->triggered_events = json_encode($triggered);
@@ -197,17 +209,18 @@ class GameController extends Controller
 
         $commitHash = Str::lower(Str::random(6));
 
-        // 在數值與階段被推進之前，先記下玩家「當下」所在的週數與 Part！
+        // 在數值與階段被推進之前，先記下玩家「當下」所在的週數與 Part
         $currentLogWeek = $player->current_week;
         $currentLogPart = $player->current_part ?? 1;
+        $eventTitle = $event->title ?? '日常衝刺事件';
 
-        // 建立 Git 紀錄 (game_logs)[cite: 2]
-        GameLog::create([
+        // 建立 Git 紀錄 (game_logs)
+        $log = GameLog::create([
             'player_code' => $player->player_code,
-            'week_number' => $player->current_week,
-            'part_number' => $player->current_part,
+            'week_number' => $currentLogWeek,
+            'part_number' => $currentLogPart,
             'commit_hash' => $commitHash,
-            'event_title' => $option->event->title ?? '日常衝刺事件',
+            'event_title' => $eventTitle,
             'chosen_option' => $option->content,
             'result_feedback' => $option->result_text,
             'code_power_delta' => $option->code_power_change,
@@ -215,42 +228,42 @@ class GameController extends Controller
             'liver_delta' => $option->liver_change,
         ]);
 
+        // 統一組裝 latest_log，讓一般推進與達成結局都能回傳最後一步紀錄
+        $latestLog = [
+            'id' => $log->id,
+            'commit_hash' => $commitHash,
+            'week_number' => $currentLogWeek,
+            'part_number' => $currentLogPart,
+            'event_title' => $eventTitle,
+            'chosen_option' => $option->content,
+            'result_feedback' => $option->result_text,
+            'code_power_delta' => $option->code_power_change,
+            'san_delta' => $option->san_change,
+            'liver_delta' => $option->liver_change,
+        ];
+
         // 套用數值變化
         $player->code_power = max(0, $player->code_power + $option->code_power_change);
         $player->san_value = max(0, min(100, $player->san_value + $option->san_change));
         $player->liver_health = max(0, min(100, $player->liver_health + $option->liver_change));
         $player->attendance_hours += abs($option->attendance_delta ?? 0);
 
-        $event = $option->event; // 透過關聯取得當前選項所屬的事件
-
-        // 💡 在這裡檢查：如果是救援事件，扣除救援次數！
-        // ==========================================
+        // 扣除救援次數
         if ($event && $event->event_type === 'rescue') {
-            if ($player->rescue_chances > 0) {
-                $player->rescue_chances -= 1;
-                logger("玩家 {$player->player_code} 使用了一次救援，剩餘救援次數: {$player->rescue_chances}");
-            } else {
-                return response()->json([
-                    'success' => false,
-                    'message' => '你的救援次數已經用完啦！'
-                ], 422);
-            }
+            $player->rescue_chances -= 1;
+            logger("玩家 {$player->player_code} 使用了一次救援，剩餘救援次數: {$player->rescue_chances}");
         }
 
-        // 檢查這是不是隱藏招募事件（event_type === 'secret'）
-        // 並且判斷玩家是不是選了「接受面試」的那個選項！
+        // 檢查這是不是隱藏招募事件（event_type === 'secret'），且玩家選擇「接受提前招募」
         if ($event && in_array($event->event_type, ['secret']) && str_contains($option->content, '接受提前招募')) {
-
-            // 1. 撈出隱藏結局（record_code 為 'secret'）
             $secretEnding = Ending::where('record_code', 'secret')->first();
 
             if ($secretEnding) {
-                // 2. 建立歷史結算紀錄
                 $record = GameRecord::create([
                     'player_code' => $player->player_code,
                     'player_name' => $player->player_name,
                     'background_class' => $player->background_class,
-                    'final_week' => $player->current_week,
+                    'final_week' => min(12, $player->current_week),
                     'final_code_power' => $player->code_power,
                     'final_san_value' => $player->san_value,
                     'final_liver_health' => $player->liver_health,
@@ -259,13 +272,13 @@ class GameController extends Controller
                     'finished_at' => now(),
                 ]);
 
-                // 3. 刪除玩家主表（遊戲結束）
                 $player->delete();
 
-                // 4. 回傳結算畫面給前端
                 return response()->json([
                     'success' => true,
                     'game_over' => true,
+                    'result_text' => $option->result_text,
+                    'latest_log' => $latestLog,
                     'record' => $record,
                     'ending' => [
                         'id' => $secretEnding->id,
@@ -276,12 +289,10 @@ class GameController extends Controller
             }
         }
 
-        // 1. 跑完這回合的事件或數值變動後，先透過資料驅動引擎檢查「是否觸發了任何結局」
+        // 透過資料驅動引擎檢查是否觸發結局
         $ending = $this->checkEnding($player);
 
-        // 2. 如果 $ending 不是 null，代表符合了某個結局的條件（不管是壞結局、隱藏結局、還是第12週結訓結局）！
         if ($ending !== null) {
-            // 建立歷史結算紀錄
             $record = GameRecord::create([
                 'player_code' => $player->player_code,
                 'player_name' => $player->player_name,
@@ -295,12 +306,13 @@ class GameController extends Controller
                 'finished_at' => now(),
             ]);
 
-            // 遊戲結束，刪除主表玩家（防呆：避免重複遊玩或殘留資料）
             $player->delete();
 
             return response()->json([
                 'success' => true,
                 'game_over' => true,
+                'result_text' => $option->result_text,
+                'latest_log' => $latestLog,
                 'record' => $record,
                 'ending' => [
                     'id' => $ending->id,
@@ -310,7 +322,7 @@ class GameController extends Controller
             ]);
         }
 
-        // 3. 如果還「沒有」達成任何結局，就走原本的一週雙事件推進邏輯！
+        // 未達成結局：推進 Part / Week
         if ($player->current_part === 1) {
             $player->current_part = 2;
             $player->current_event_id = null;
@@ -320,7 +332,6 @@ class GameController extends Controller
             $player->current_event_id = null;
         }
 
-        // 儲存玩家在這一輪推進後的最新狀態
         $player->save();
         logger("【makeChoice 結算後的玩家最新狀態】", $player->toArray());
 
@@ -329,17 +340,7 @@ class GameController extends Controller
             'game_over' => false,
             'result_text' => $option->result_text,
             'player' => $player,
-            'latest_log' => [
-                'commit_hash' => $commitHash,
-                // 這裡必須使用剛剛先保留下來的「當下週數與 Part」，才不會抓到被推進後的狀態！
-                'week_number' => $currentLogWeek,
-                'part_number' => $currentLogPart,
-                'event_title' => $option->event->title ?? '日常衝刺事件',
-                'chosen_option' => $option->content,
-                'code_power_delta' => $option->code_power_change,
-                'san_delta' => $option->san_change,
-                'liver_delta' => $option->liver_change,
-            ]
+            'latest_log' => $latestLog,
         ]);
     }
 
