@@ -496,20 +496,32 @@ class GameController extends Controller
      */
     private function checkEnding($player)
     {
-        // 💡 關鍵：只抓取 automatic 自動判定型的結局，隱藏事件型結局由事件選項主動觸發
+        // 判斷是否已經走完第 12 週的第 2 個事件（current_week == 12 且 current_part >= 2，或已經超過第 12 週）
+        $currentWeek = (int) $player->current_week;
+        $currentPart = (int) ($player->current_part ?? 1);
+        $finishedAllWeeks = ($currentWeek > 12) || ($currentWeek === 12 && $currentPart >= 2);
+
+        // 壞結局代碼（即使還沒到第 12 週 Part 2，只要達標就立即觸發）
+        $badEndingCodes = ['bad_liver', 'bad_san', 'bad_attendance'];
+
         $endings = Ending::where('trigger_type', 'automatic')
             ->orderBy('id', 'asc')
             ->get();
 
         foreach ($endings as $ending) {
+            // 若不是壞結局，但還沒走完第 12 週第 2 個事件，就先不判定通關結局
+            if (!in_array($ending->record_code, $badEndingCodes, true) && !$finishedAllWeeks) {
+                continue;
+            }
+
             $conditions = $ending->conditions ?? [];
             $isMatched = true;
 
             // 1. 週數區間
-            if (isset($conditions['min_week']) && $player->current_week < $conditions['min_week']) {
+            if (isset($conditions['min_week']) && $currentWeek < (int) $conditions['min_week']) {
                 $isMatched = false;
             }
-            if (isset($conditions['max_week']) && $player->current_week > $conditions['max_week']) {
+            if (isset($conditions['max_week']) && $currentWeek > (int) $conditions['max_week']) {
                 $isMatched = false;
             }
 
@@ -539,15 +551,13 @@ class GameController extends Controller
                 $isMatched = false;
             }
 
-            logger("檢查結局: {$ending->record_code} | isMatched: " . ($isMatched ? 'true' : 'false') . " | 當前週數: {$player->current_week} | 請假時數: {$player->attendance_hours} | 程式力: {$player->code_power}");
+            logger("檢查結局: {$ending->record_code} | isMatched: " . ($isMatched ? 'true' : 'false') . " | 週數: {$currentWeek} | Part: {$currentPart}");
 
-            // 只要全部通過，回傳這個自動結局！
             if ($isMatched) {
                 return $ending;
             }
         }
 
-        // 如果自動判定都沒有中，回傳 null 繼續遊戲推進
         return null;
     }
 }
