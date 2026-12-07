@@ -306,7 +306,7 @@
     </script>
 
     <!-- 引入 P2 互動主程式 -->
-    <script src="{{ asset('js/p2.js') }}"></script>
+    <script src="{{ asset('js/game.js') }}"></script>
 </body>
 
 </html>

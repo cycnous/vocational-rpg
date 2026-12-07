@@ -294,7 +294,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <!-- 遊戲互動 -->
-    <script src="{{ asset('js/main.js') }}"></script>
+    <script src="{{ asset('js/welcome.js') }}"></script>
 </body>
 
 </html>
