@@ -193,8 +193,12 @@
                                     </div>
                                 </div>
                                 <div class="col-4">
+                                    @php
+                                    $roundsCount = isset($logs) ? $logs->count() : 0;
+                                    @endphp
+
                                     <div class="p3-summary-card">
-                                        <span class="p3-summary-value" id="completedRounds">{{ ($record->final_week - 1) * 2 }}/24</span>
+                                        <span class="p3-summary-value" id="completedRounds">{{ $roundsCount }}/24</span>
                                         <span class="p3-summary-label">完成回合</span>
                                     </div>
                                 </div>
