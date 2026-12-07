@@ -62,7 +62,7 @@ async function loadCurrentEvent() {
                 eventImage.src = `${baseUrl}/images/events/${imageName}.png`;
 
                 // 也可以透過 console 檢查組出來的路徑是否正確
-                console.log("Event Image URL:", eventImage.src);
+                // console.log("Event Image URL:", eventImage.src);
             }
 
             typeWriter('typewriter-text', event.description, 20, () => {

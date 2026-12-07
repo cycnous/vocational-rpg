@@ -352,8 +352,8 @@ $(function () {
     ===================================================== */
     function initializeGame() {
         selectCharacter("graduate");
-        console.log("CAREER SURVIVAL RPG");
-        console.log("P1 角色創建系統初始化完成");
+        // console.log("CAREER SURVIVAL RPG");
+        // console.log("P1 角色創建系統初始化完成");
     }
 
     initializeGame();
