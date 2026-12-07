@@ -131,6 +131,12 @@ async function makeChoice(optionId) {
 
         const logList = document.getElementById('adventure-log-list');
         if (data.latest_log) {
+            // 移除"無冒險紀錄，快展開第一場冒險吧！"
+            const emptyState = document.getElementById('adventure-log-empty');
+            if (emptyState) {
+                emptyState.remove();
+            }
+
             logList.querySelectorAll('.adventure-log-item').forEach(item => {
                 item.classList.remove('active');
                 item.querySelector('.adventure-log-detail').hidden = true;

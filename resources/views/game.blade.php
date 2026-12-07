@@ -111,7 +111,7 @@
                             </article>
                             @endforeach
                             @else
-                            <div class="text-muted fst-italic small text-center py-3">尚無冒險紀錄，快展開第一場冒險吧！</div>
+                            <div id="adventure-log-empty" class="text-muted fst-italic small text-center py-3">尚無冒險紀錄，快展開第一場冒險吧！</div>
                             @endif
                         </div>
                     </section>
