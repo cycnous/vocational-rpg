@@ -12,19 +12,25 @@ class Ending extends Model
     // 允許批量賦值的欄位（讓 Seeder 可以順利寫入資料）
     protected $fillable = [
         'record_code',
+        'theme',
+        'file',
+        'certificate',
         'title',
+        'status',
+        'story',
+        'review',
         'description',
         'hint',
         'conditions',
-        'trigger_type'
+        'trigger_type',
     ];
 
     /**
      * 屬性型態轉換
-     * 只要設定 'conditions' => 'array'，
-     * 讀取 $ending->conditions 時就會自動變成 PHP 陣列，不需要手動 json_decode()！
+     * 讀取或寫入 story、conditions 時，會自動在 PHP 陣列與 JSON 之間轉換。
      */
     protected $casts = [
+        'story' => 'array',
         'conditions' => 'array',
     ];
 

@@ -2,9 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\Ending;
+use Illuminate\Database\Seeder;
 
 class EndingSeeder extends Seeder
 {
@@ -16,33 +15,69 @@ class EndingSeeder extends Seeder
             // ==========================================
             [
                 'record_code' => 'bad_liver',
+                'theme' => 'ending-health',
+                'file' => 'health.png',
+                'certificate' => 'terminated',
                 'title' => '【爆肝急診室常客】',
-                'description' => '還沒結訓就先在電腦教室昏倒送醫，出院後決定轉行賣雞排養身。',
+                'status' => '健康值耗盡・冒險強制終止',
+                'story' => [
+                    '「再改一行就好。」這句話，你已經連續說了好幾個晚上。',
+                    '在咖啡、能量飲料與睡眠不足的共同努力下，你的身體終於比程式更早停止運作。',
+                    '當你再次睜開眼睛，眼前不再是熟悉的電腦螢幕，而是醫院的天花板。',
+                    '出院後，你決定告別程式設計，在職訓局附近開了一間雞排攤。',
+                    '曾經，你研究的是如何降低 CPU 溫度；如今，你研究的是如何控制油鍋溫度。',
+                    '值得慶幸的是，雞排熟了就是熟了，不會在正式上線後突然報錯。',
+                ],
+                'review' => '專題尚未部署，玩家已率先部署至急診室。',
                 'hint' => '千萬不要把肝指數（體力）消耗殆盡，隨時注意身體狀況。',
-                'trigger_type' => 'automatic',
                 'conditions' => [
                     'max_liver' => 0,
                 ],
+                'trigger_type' => 'automatic',
             ],
             [
                 'record_code' => 'bad_san',
+                'theme' => 'ending-sanity',
+                'file' => 'sanity.png',
+                'certificate' => 'terminated',
                 'title' => '【分號幻覺患者】',
-                'description' => '看到分號與括號就開始狂笑，被班導強制勸退回家休息。',
+                'status' => '理智值耗盡・冒險強制終止',
+                'story' => [
+                    '在無數次 Debug 的摧殘下，你逐漸失去了區分程式與現實的能力。',
+                    '買早餐時，你要求老闆將蛋餅包成 Function；搭電梯時，你懷疑樓層按鈕的陣列索引是不是從 0 開始。',
+                    '直到某天，老師問你最近過得好不好，你沉默了幾秒，回答：「404 Not Found。」',
+                    '班導終於意識到事情的嚴重性，安排你提前退訓，回家休養。',
+                    '離開教室前，你關閉了電腦，卻忍不住回頭問了一句：',
+                    '「老師，我的人生是不是也少了一個分號？」',
+                ],
+                'review' => '成功將程式語言融入日常生活，代價是失去與人類正常溝通的能力。',
                 'hint' => '壓力過大時記得放鬆，理智值絕對不能見底。',
-                'trigger_type' => 'automatic',
                 'conditions' => [
                     'max_san' => 0,
                 ],
+                'trigger_type' => 'automatic',
             ],
             [
                 'record_code' => 'bad_attendance',
+                'theme' => 'ending-attendance',
+                'file' => 'attendance.png',
+                'certificate' => 'terminated',
                 'title' => '【時數爆表退訓生】',
-                'description' => '請假與遲到時數突破紅線，連期末發表會的門都沒摸到便遭退訓。',
-                'hint' => '注意請假與缺席時數，不要挑戰職訓局的考勤紅線。',
-                'trigger_type' => 'automatic',
-                'conditions' => [
-                    'max_attendance_score' => 24, // 假設 24 小時為紅線
+                'status' => '出勤紅線超標・喪失結訓資格',
+                'story' => [
+                    '這段職訓旅程中，你努力在課業與生活之間尋找平衡，卻不知不覺累積了過多的異常出勤時數。',
+                    '某天，班導通知你辦理退訓手續，你的職訓冒險就此提前畫下句點。',
+                    '離開教室前，你望著尚未完成的專題，暗自決定，即使無法順利結訓，也要靠自己的力量將它完成。',
+                    '回到家後，你滿懷決心地打開電腦，準備展開自學之路。',
+                    '然而，當你準備繼續開發時，才突然想起一件重要的事——',
+                    '專題程式碼還在職訓局的電腦裡。',
                 ],
+                'review' => '成功解鎖自由學習模式，卻忘了將遊戲進度存檔。',
+                'hint' => '注意請假與缺席時數，不要挑戰職訓局的考勤紅線。',
+                'conditions' => [
+                    'max_attendance_score' => 24,
+                ],
+                'trigger_type' => 'automatic',
             ],
 
             // ==========================================
@@ -50,16 +85,28 @@ class EndingSeeder extends Seeder
             // ==========================================
             [
                 'record_code' => 'secret',
+                'theme' => 'ending-hidden',
+                'file' => 'hidden.png',
+                'certificate' => 'recruited',
                 'title' => '【提前下車的科技新貴】',
-                'description' => '還沒等到結訓發表會，你就憑藉驚人的實力直接拿到科技大廠 Offer 辦理「提早就業」光榮離訓，全班同學投以羨慕的眼光！',
+                'status' => '隱藏成就解鎖・提前就業',
+                'story' => [
+                    '就在其他同學還為期末專題焦頭爛額時，你意外收到了一封來自科技大廠獵頭的面試邀請。',
+                    '憑藉出色的程式能力與臨場表現，你順利通過面試，拿到了一份令人羨慕的 Offer。',
+                    '辦理提前就業手續的那天，同學們紛紛向你道賀，並默默詢問公司還有沒有其他職缺。',
+                    '踏入科技大廠的那一刻，望著氣派的大廳與金碧輝煌的電梯，你知道自己的人生即將進入新的階段。',
+                    '唯一的遺憾是，你還沒來得及體驗期末專題發表的恐怖。',
+                    '當然，你也沒有很想體驗。',
+                ],
+                'review' => '成功跳過期末 Boss 戰，直接解鎖科技業高級副本。',
                 'hint' => '在第 8–11 週的中後期，當數值達標並觸發獵頭面試事件時，勇敢選擇「參加面試」！',
-                'trigger_type' => 'event', // 👈 宣告為事件觸發型，不會被自動迴圈誤判
                 'conditions' => [
                     'min_week' => 8,
                     'max_week' => 11,
                     'min_code_power' => 75,
                     'min_san' => 65,
                 ],
+                'trigger_type' => 'event',
             ],
 
             // ==========================================
@@ -67,37 +114,70 @@ class EndingSeeder extends Seeder
             // ==========================================
             [
                 'record_code' => 'true',
+                'theme' => 'ending-rank-s',
+                'file' => 'S.png',
+                'certificate' => 'passed',
                 'title' => '【傳說級全端工程師】',
-                'description' => '期末 Demo 現場零 Bug 驚豔全場，多家廠商搶著發 Offer，正式開啟工程師傳奇。',
+                'status' => '完美通關・工程師傳奇的起點',
+                'story' => [
+                    '經過十二週的精神折磨與無數次 Debug，你終於迎來了期末專題發表。',
+                    '奇蹟發生了！前端沒有跑版、後端沒有報錯、資料庫正常連線，甚至連現場的 Wi-Fi 都沒有背叛你。',
+                    '廠商們爭相遞出 Offer，你也順利踏入科技業，擁有了夢寐以求的三螢幕工作站、舒適的辦公環境，以及令人羨慕的薪資。',
+                    '夕陽灑落在桌上的結訓證書與獎盃，你望著眼前的一切，覺得過去十二週的辛苦總算沒有白費。',
+                    '唯一美中不足的是，落地窗的夕陽很美，但你通常得等到月亮出來才能下班。',
+                ],
+                'review' => '成功將無薪 Debug 升級為有薪 Debug，並解鎖三個螢幕同時報錯的尊榮體驗。',
                 'hint' => '撐到第 12 週，將技術力與心理素質維持在巔峰狀態。',
-                'trigger_type' => 'automatic',
                 'conditions' => [
                     'min_week' => 12,
                     'min_code_power' => 85,
                     'min_san' => 60,
                 ],
+                'trigger_type' => 'automatic',
             ],
             [
                 'record_code' => 'normal',
+                'theme' => 'ending-rank-a',
+                'file' => 'A.png',
+                'certificate' => 'passed',
                 'title' => '【穩健轉職開發者】',
-                'description' => '順利完成專題並成功轉職，成為新創團隊中可靠的即戰力。',
+                'status' => '順利結訓・成功踏入科技業',
+                'story' => [
+                    '經過十二週的磨練，你順利完成了期末專題，並成功加入一間新創公司。',
+                    '明亮的辦公室、舒適的沙發，以及桌上嶄新的員工識別證，宣告著你的轉職計畫正式成功。',
+                    '主管熱情地介紹公司文化：「我們這裡沒有階級，每個人都能獨當一面。」',
+                    '入職後你才發現，所謂的獨當一面，是指前端、後端、測試與客服，你都得懂一點。',
+                    '恭喜你，成功從待業人士轉職為多功能人才。',
+                ],
+                'review' => '履歷上的「具備跨領域能力」，不小心成為了公司分配工作的依據。',
                 'hint' => '穩扎穩打活到第 12 週，保持基本合格的程式能力。',
-                'trigger_type' => 'automatic',
                 'conditions' => [
                     'min_week' => 12,
                     'min_code_power' => 60,
                 ],
+                'trigger_type' => 'automatic',
             ],
             [
                 'record_code' => 'meme',
+                'theme' => 'ending-rank-c',
+                'file' => 'C.png',
+                'certificate' => 'passed',
                 'title' => '【神級嘴砲專案經理】',
-                'description' => '雖然程式寫得跌跌撞撞，但意外點滿了簡報與溝通技能，轉行當了 IT 專案經理（PM）。',
+                'status' => '順利結訓・意外解鎖職涯分支',
+                'story' => [
+                    '經過十二週的努力，你的程式碼依然維持著「能跑就不要動」的最高原則。',
+                    '期末專題發表時，你將 Bug 稱為「已知限制」，將尚未完成的功能稱為「未來發展藍圖」，成功獲得台下廠商的青睞。',
+                    '對方認為，比起寫程式，你更適合擔任專案經理。',
+                    '就這樣，你意外踏入了科技業。',
+                    '曾經，你是那個被需求逼到懷疑人生的學員；如今，你成了那個拿著需求文件，讓工程師懷疑人生的人。',
+                ],
+                'review' => '程式力未達標，但將三天的開發工時估成半天的能力，已達業界水準。',
                 'hint' => '雖然技術力不高，但只要能撐到第 12 週不死，就能解鎖這條神祕出路。',
-                'trigger_type' => 'automatic',
                 'conditions' => [
                     'min_week' => 12,
                     'max_code_power' => 59,
                 ],
+                'trigger_type' => 'automatic',
             ],
         ];
 

@@ -31,4 +31,32 @@ return [
             'liver_health' => 80,
         ],
     ],
+
+    // 結局認證章設定（對應 endings.certificate: passed / recruited / terminated）
+    'ending_certificates' => [
+        'terminated' => [
+            'theme' => 'certificate-terminated',
+            'title' => '冒險中止紀錄',
+            'desc' => '冒險旅程・提前終止',
+            'status' => '◆ ADVENTURE TERMINATED',
+            'file' => 'terminated.png',
+            'alt' => '冒險中止認證章',
+        ],
+        'recruited' => [
+            'theme' => 'certificate-recruited',
+            'title' => '提前就業認證',
+            'desc' => '隱藏成就・成功錄取',
+            'status' => '◆ RECRUITED ADVENTURER',
+            'file' => 'recruited.png',
+            'alt' => '提前就業認證章',
+        ],
+        'passed' => [
+            'theme' => 'certificate-passed',
+            'title' => '冒險結訓認證',
+            'desc' => '十二週冒險・正式完成',
+            'status' => '◆ CERTIFIED ADVENTURER',
+            'file' => 'passed.png',
+            'alt' => '冒險結訓認證章',
+        ],
+    ],
 ];

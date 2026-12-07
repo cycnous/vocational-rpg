@@ -25,69 +25,19 @@
 <body>
 
     @php
-    // 根據後端傳來的結局代碼動態對應 P3 的視覺主題、徽章與認證章
-    $recordCode = $ending->record_code ?? 'S';
-
-    $endingTheme = match($recordCode) {
-    'true' => 'ending-rank-s',
-    'normal' => 'ending-rank-a',
-    'meme' => 'ending-rank-c',
-    'bad_liver' => 'ending-health',
-    'bad_san' => 'ending-sanity',
-    'bad_attendance' => 'ending-attendance',
-    'secret' => 'ending-hidden',
-    default => 'ending-rank-s',
-    };
-
-    $badgeFile = match($recordCode) {
-    'bad_liver' => 'health.png',
-    'bad_san' => 'sanity.png',
-    'bad_attendance' => 'attendance.png',
-    'secret' => 'hidden.png',
-    'true' => 'S.png',
-    'normal' => 'A.png',
-    'meme' => 'C.png',
-    default => $recordCode . '.png',
-    };
-
+    $recordCode = $ending->record_code ?? '';
+    $endingTheme = $ending->theme ?: 'ending-rank-s';
+    $badgeFile = $ending->file ?: 'S.png';
     $imageFile = $badgeFile;
 
-    // 根據結局類型對應認證章與標題
-    $certificateConfig = match($recordCode) {
-    'bad_liver', 'bad_san', 'bad_attendance' => [
-    'theme' => 'certificate-terminated',
-    'title' => '冒險中止紀錄',
-    'desc' => '冒險旅程・提前終止',
-    'status' => '◆ ADVENTURE TERMINATED',
-    'file' => 'terminated.png',
-    'alt' => '冒險中止認證章',
-    ],
-    'secret' => [
-    'theme' => 'certificate-recruited',
-    'title' => '提前就業認證',
-    'desc' => '隱藏成就・成功錄取',
-    'status' => '◆ RECRUITED ADVENTURER',
-    'file' => 'recruited.png',
-    'alt' => '提前就業認證章',
-    ],
-    default => [
-    'theme' => 'certificate-passed',
-    'title' => '冒險結訓認證',
-    'desc' => '十二週冒險・正式完成',
-    'status' => '◆ CERTIFIED ADVENTURER',
-    'file' => 'passed.png',
-    'alt' => '冒險結訓認證章',
-    ],
-    };
+    $certificateType = $ending->certificate ?: 'passed';
+    $certificateConfig = config("game.ending_certificates.{$certificateType}")
+    ?? config('game.ending_certificates.passed');
 
-    // 背景身分中文對照
-    $backgroundNames = [
-    'graduate' => '優化畢業生',
-    'beginner' => '轉職初心勇者',
-    'survivor' => '輪班星人倖存者',
-    'veteran' => '滿級重練大佬',
-    ];
-    $bgClassName = $backgroundNames[$record->background_class] ?? $record->background_class;
+    $storyParagraphs = is_array($ending->story ?? null) ? $ending->story : [];
+
+    $bgClassName = config("game.backgrounds.{$record->background_class}.name")
+    ?? $record->background_class;
     @endphp
 
     <div class="game-container container py-4 p3-page">
@@ -142,11 +92,11 @@
                             <!-- 結局資訊 -->
                             <div class="p3-achievement-info">
                                 <div class="p3-achievement-label">
-                                    {{ $recordCode === 'secret' || $recordCode === 'hidden' ? '◆ HIDDEN ENDING UNLOCKED' : '◆ ENDING UNLOCKED' }}
+                                    {{ ($recordCode === 'secret' || $recordCode === 'hidden' || $certificateType === 'recruited') ? '◆ HIDDEN ENDING UNLOCKED' : '◆ ENDING UNLOCKED' }}
                                 </div>
-                                <h2 class="p3-achievement-title" id="endingTitle">{{ $ending->title ?? '專案結案報告' }}</h2>
+                                <h2 class="p3-achievement-title" id="endingTitle">{{ $ending->title }}</h2>
                                 <div class="p3-achievement-divider"></div>
-                                <p class="p3-achievement-status" id="endingStatus">{{ $ending->description ?? '你的職訓局特訓週期已正式畫下句點。' }}</p>
+                                <p class="p3-achievement-status" id="endingStatus">{{ $ending->status }}</p>
                             </div>
                         </div>
 
@@ -159,9 +109,9 @@
                         <div class="p3-story-content">
                             <h3 class="p3-story-title">◆ 結局故事</h3>
                             <div id="endingStory">
-                                <p>{{ $ending->description ?? '經過十二週的磨練，你終於迎來了屬於自己的冒險終章。' }}</p>
-                                <p>那些曾經讓你懷疑人生的程式碼，如今成為了你踏入新世界的鑰匙。</p>
-                                <p>你成功完成了職訓冒險，並朝著下一個人生階段邁進。</p>
+                                @foreach ($storyParagraphs as $paragraph)
+                                <p>{{ $paragraph }}</p>
+                                @endforeach
                             </div>
                         </div>
                     </section>
@@ -229,7 +179,7 @@
                         <!-- 冒險評語 -->
                         <div class="p3-review-section">
                             <h3 class="p3-section-title">冒險評語</h3>
-                            <p class="p3-review-text" id="endingReview">「成功征服了程式碼，幸好還沒有被程式碼征服。」</p>
+                            <p class="p3-review-text" id="endingReview">「{{ $ending->review }}」</p>
                         </div>
 
                         <!-- 冒險統計 -->
