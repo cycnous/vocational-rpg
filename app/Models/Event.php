@@ -14,7 +14,7 @@ class Event extends Model
     protected $fillable = [
         'title',          // 事件標題
         'description',    // 事件內容描述
-        'event_type',     // 事件類型：'main' / 'random' / 'rescue'
+        'event_type',     // 事件類型：'main' / 'random' / 'rescue' / 'secret'
         'trigger_week',   // 主線專用觸發週數
         'phase',          // 隨機事件專用階段 ('early', 'midterm', 'late')
         'image_name',     // 圖片名稱

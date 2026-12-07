@@ -48,7 +48,7 @@
                         <option value="main" {{ old('event_type', 'main') == 'main' ? 'selected' : '' }}>main (主線)</option>
                         <option value="random" {{ old('event_type') == 'random' ? 'selected' : '' }}>random (隨機)</option>
                         <option value="rescue" {{ old('event_type') == 'rescue' ? 'selected' : '' }}>rescue (救援)</option>
-                        <option value="recruitment" {{ old('event_type') == 'recruitment' ? 'selected' : '' }}>recruitment (隱藏招募)</option>
+                        <option value="secret" {{ old('event_type') == 'secret' ? 'selected' : '' }}>secret (隱藏招募)</option>
                     </select>
                 </div>
 

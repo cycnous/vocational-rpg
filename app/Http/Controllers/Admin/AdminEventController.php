@@ -55,7 +55,7 @@ class AdminEventController extends Controller
         // 1. 驗證主事件與選項資料
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'event_type' => 'required|in:main,random,rescue,recruitment',
+            'event_type' => 'required|in:main,random,rescue,secret',
 
             // 只有 main 時必填，且限定 1-12，並檢查資料庫 main 事件中是否重複
             'trigger_week' => [

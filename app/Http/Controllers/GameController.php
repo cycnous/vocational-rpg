@@ -237,7 +237,7 @@ class GameController extends Controller
             }
         }
 
-        // 檢查這是不是隱藏招募事件（event_type === 'recruitment' 或 'secret'）
+        // 檢查這是不是隱藏招募事件（event_type === 'secret'）
         // 並且判斷玩家是不是選了「接受面試」的那個選項！
         if ($event && in_array($event->event_type, ['secret']) && str_contains($option->content, '接受提前招募')) {
 

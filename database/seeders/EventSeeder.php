@@ -196,7 +196,7 @@ class EventSeeder extends Seeder
                 'id'           => 5,
                 'title'        => '神秘獵頭的提前面試邀約',
                 'description'  => '你在 GitHub 上的開源小工具與課堂作品意外引起某間新創技術長的注意！對方私訊詢問你是否願意這週直接參加快速技術面試，通過就能直接發 Offer 提前轉職。',
-                'event_type'   => 'recruitment',
+                'event_type'   => 'secret',
                 'trigger_week' => null,
                 'phase'        => null,
                 'image_name'   => 'recruitment',

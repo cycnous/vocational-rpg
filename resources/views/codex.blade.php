@@ -408,7 +408,7 @@
                                     $meta = match($typeKey) {
                                     'main' => ['title' => '主線', 'color' => '#E5C77C', 'icon' => 'scroll'],
                                     'rescue' => ['title' => '救援', 'color' => '#85B69E', 'icon' => 'kit-medical'],
-                                    'secret', 'recruitment' => ['title' => '隱藏', 'color' => '#A18BC7', 'icon' => 'star'],
+                                    'secret' => ['title' => '隱藏', 'color' => '#A18BC7', 'icon' => 'star'],
                                     default => ['title' => '一般', 'color' => '#8AB4DD', 'icon' => 'dice'],
                                     };
                                     @endphp

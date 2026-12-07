@@ -45,7 +45,7 @@
                         <option value="main" {{ request('event_type') == 'main' ? 'selected' : '' }}>main (主線)</option>
                         <option value="random" {{ request('event_type') == 'random' ? 'selected' : '' }}>random (隨機)</option>
                         <option value="rescue" {{ request('event_type') == 'rescue' ? 'selected' : '' }}>rescue (救援)</option>
-                        <option value="recruitment" {{ request('event_type') == 'recruitment' ? 'selected' : '' }}>recruitment (隱藏招募)</option>
+                        <option value="secret" {{ request('event_type') == 'secret' ? 'selected' : '' }}>secret (隱藏招募)</option>
                     </select>
                 </label>
 
@@ -105,7 +105,7 @@
                     $typeClass = match($data->event_type) {
                     'main' => 'badge-main',
                     'rescue' => 'badge-rescue',
-                    'recruitment' => 'badge-recruitment',
+                    'secret' => 'badge-secret',
                     default => 'badge-random'
                     };
                     @endphp

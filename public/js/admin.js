@@ -37,7 +37,7 @@ $(document).ready(function () {
                 $phaseRequiredMark.show();
 
             } else {
-                // 3. rescue / recruitment -> 兩者皆關閉
+                // 3. rescue / secret -> 兩者皆關閉
                 $triggerWeekInput.prop('disabled', true).prop('required', false).val('').css('opacity', '0.5');
                 $weekRequiredMark.hide();
                 $triggerWeekInput.removeClass('is-invalid');
