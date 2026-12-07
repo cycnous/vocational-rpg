@@ -150,7 +150,7 @@
                                                 class="character-card border rounded-3 p-3 w-100 h-100 d-flex flex-column align-items-center justify-content-center gap-2 bg-light"
                                                 data-character="survivor" aria-pressed="false">
                                                 <div class="character-card-image">
-                                                    <img src="{{ asset('images/characters/avatars/survivor-04.png') }}"
+                                                    <img src="{{ asset('images/characters/avatars/survivor.png') }}"
                                                         alt="輪班星人倖存者角色圖片" class="img-fluid" style="max-height: 125px;">
                                                 </div>
                                                 <h3 class="character-card-name h6 mb-0">輪班星人倖存者</h3>
