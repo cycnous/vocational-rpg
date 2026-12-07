@@ -388,10 +388,10 @@
                                 </div>
                                 <div id="eventPhaseFilters" class="p4-phase-filter">
                                     <span><i class="fa-solid fa-filter"></i> 事件階段</span>
-                                    <button type="button" data-phase="all" class="active" aria-pressed="true">全部</button>
-                                    <button type="button" data-phase="early" aria-pressed="false">初期</button>
-                                    <button type="button" data-phase="midterm" aria-pressed="false">中期</button>
-                                    <button type="button" data-phase="late" aria-pressed="false">後期</button>
+                                    <button type="button" class="p4-phase-btn active" data-phase="all" aria-pressed="true">全部</button>
+                                    <button type="button" class="p4-phase-btn" data-phase="early" aria-pressed="false">初期</button>
+                                    <button type="button" class="p4-phase-btn" data-phase="midterm" aria-pressed="false">中期</button>
+                                    <button type="button" class="p4-phase-btn" data-phase="late" aria-pressed="false">後期</button>
                                 </div>
                             </div>
 
@@ -405,6 +405,7 @@
                                     @foreach($events as $index => $event)
                                     @php
                                     $typeKey = $event->event_type;
+                                    $phaseKey = $event->phase;
                                     $meta = match($typeKey) {
                                     'main' => ['title' => '主線', 'color' => '#E5C77C', 'icon' => 'scroll'],
                                     'rescue' => ['title' => '救援', 'color' => '#85B69E', 'icon' => 'kit-medical'],
@@ -412,13 +413,13 @@
                                     default => ['title' => '一般', 'color' => '#8AB4DD', 'icon' => 'dice'],
                                     };
                                     @endphp
-                                    <article class="accordion-item p4-event-item" style="--accent: {{ $meta['color'] }};" data-type="{{ $typeKey }}">
+                                    <article class="accordion-item p4-event-item" style="--accent: {{ $meta['color'] }};" data-type="{{ $typeKey }}" data-phase="{{ $phaseKey }}">
                                         <h3 class="accordion-header" id="heading-{{ $event->id }}">
                                             <button type="button" class="accordion-button @if($index > 0) collapsed @endif" data-bs-toggle="collapse" data-bs-target="#event-{{ $event->id }}" aria-expanded="{{ $index === 0 ? 'true' : 'false' }}" aria-controls="event-{{ $event->id }}">
                                                 <span class="event-icon"><i class="fa-solid fa-{{ $meta['icon'] }}" aria-hidden="true"></i></span>
                                                 <span class="event-type">{{ $meta['title'] }}</span>
                                                 <span class="event-name">{{ $event->title }}</span>
-                                                <span class="event-phase">{{ strtoupper($typeKey) }}</span>
+                                                <span class="event-phase">{{ strtoupper($phaseKey ?? $typeKey) }}</span>
                                             </button>
                                         </h3>
                                         <div id="event-{{ $event->id }}" class="accordion-collapse collapse @if($index === 0) show @endif" data-bs-parent="#eventAccordion" aria-labelledby="heading-{{ $event->id }}">
@@ -752,6 +753,32 @@
                         item.style.display = match ? '' : 'none';
                         if (match) visibleCount++;
                     });
+                    const countEl = document.getElementById('filteredEventCount');
+                    if (countEl) countEl.textContent = visibleCount;
+                });
+            });
+
+            const phaseBtns = document.querySelectorAll('.p4-phase-btn');
+            phaseBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    phaseBtns.forEach(b => {
+                        b.classList.remove('active');
+                        b.setAttribute('aria-pressed', 'false');
+                    });
+                    this.classList.add('active');
+                    this.setAttribute('aria-pressed', 'true');
+
+                    const targetPhase = this.getAttribute('data-phase');
+                    const items = document.querySelectorAll('#eventAccordion .p4-event-item');
+                    let visibleCount = 0;
+
+                    items.forEach(item => {
+                        const itemPhase = item.getAttribute('data-phase');
+                        const match = (targetPhase === 'all' || itemPhase === targetPhase);
+                        item.style.display = match ? '' : 'none';
+                        if (match) visibleCount++;
+                    });
+
                     const countEl = document.getElementById('filteredEventCount');
                     if (countEl) countEl.textContent = visibleCount;
                 });
