@@ -29,6 +29,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'main',
                 'trigger_week' => 1,
                 'phase'        => null,
+                'image_name'   => 'main-opening',
                 'options'      => [
                     [
                         'content'           => '照著講義一步步安裝設定，遇到報錯就硬著頭皮查英文文件排錯',
@@ -75,6 +76,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'main',
                 'trigger_week' => 6,
                 'phase'        => null,
+                'image_name'   => 'main-midterm',
                 'options'      => [
                     [
                         'content'           => '熬夜把所有組員的程式碼全部重構並強行整合進主分支',
@@ -121,6 +123,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'main',
                 'trigger_week' => 12,
                 'phase'        => null,
+                'image_name'   => 'main-final',
                 'options'      => [
                     [
                         'content'           => '硬著頭皮現場加碼即時操作複雜的後台篩選與壓力測試展示',
@@ -167,6 +170,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'rescue',
                 'trigger_week' => null,
                 'phase'        => null,
+                'image_name'   => 'rescue',
                 'options'      => [
                     [
                         'content'           => '聽從班導建議去保健室小睡片刻並喝杯熱茶放空（理智值 +15）',
@@ -195,6 +199,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'recruitment',
                 'trigger_week' => null,
                 'phase'        => null,
+                'image_name'   => 'recruitment',
                 'options'      => [
                     [
                         'content'           => '接受提前招募！立刻準備作品集參加技術面試',
@@ -223,6 +228,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'early',
+                'image_name'   => 'frontend',
                 'options'      => [
                     [
                         'content'           => '打開開發者工具逐層死磕盒子模型與 Margin 數值直到完全對齊',
@@ -260,6 +266,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'early',
+                'image_name'   => 'git',
                 'options'      => [
                     [
                         'content'           => '直接下 `git pull` 把遠端變更拉下來，對著滿螢幕 `<<<<<<< HEAD` 硬解衝突',
@@ -297,6 +304,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'early',
+                'image_name'   => 'frontend',
                 'options'      => [
                     [
                         'content'           => '對照 MDN 無障礙規範，把全站上百個 `<div>` 逐一重構成語意化標籤',
@@ -334,6 +342,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'early',
+                'image_name'   => 'frontend',
                 'options'      => [
                     [
                         'content'           => '針對 6 種常見手機與平板尺寸逐一寫死 Media Query 斷點微調',
@@ -371,6 +380,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'early',
+                'image_name'   => 'debugging',
                 'options'      => [
                     [
                         'content'           => '翻遍技術文章重寫成 `async / await` 並加上完整錯誤捕捉',
@@ -408,6 +418,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'early',
+                'image_name'   => 'frontend',
                 'options'      => [
                     [
                         'content'           => '逐行翻閱 Bootstrap 原始碼排查 Gutter 負邊距計算原理並修正',
@@ -445,6 +456,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'early',
+                'image_name'   => 'overtime',
                 'options'      => [
                     [
                         'content'           => '灌兩杯黑咖啡硬撐到凌晨三點半把深色模式與動畫全做完',
@@ -482,6 +494,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'early',
+                'image_name'   => 'classmates',
                 'options'      => [
                     [
                         'content'           => '花半小時幫同學從頭解釋作用域並找出漏掉的分號，結果自己進度落後只能加班趕',
@@ -519,6 +532,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'early',
+                'image_name'   => 'classroom',
                 'options'      => [
                     [
                         'content'           => '咬牙忍著凍僵的手指繼續狂敲練習題，不放過任何一分鐘實作時間',
@@ -556,6 +570,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'early',
+                'image_name'   => 'environment',
                 'options'      => [
                     [
                         'content'           => '花一小時逐一排查衝突的擴充套件並手動調整 JSON 快捷鍵衝突',
@@ -593,6 +608,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'early',
+                'image_name'   => 'debugging',
                 'options'      => [
                     [
                         'content'           => '為了追求 Clean Code 精神，把整個檔案上百行變數全部重命名並重測',
@@ -630,6 +646,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'early',
+                'image_name'   => 'daily-life',
                 'options'      => [
                     [
                         'content'           => '猛灌雙倍濃縮美式咖啡、站到教室最後面硬撐著抄完所有資料庫筆記',
@@ -667,6 +684,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'early',
+                'image_name'   => 'frontend',
                 'options'      => [
                     [
                         'content'           => '拿著像素尺規工具逐個元件死磕，把誤差壓到 0.5px 以內才肯罷休',
@@ -704,6 +722,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'early',
+                'image_name'   => 'environment',
                 'options'      => [
                     [
                         'content'           => '在教室緊張地逐個資料夾修改路徑並重新上傳所有圖片直到正常',
@@ -741,6 +760,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'early',
+                'image_name'   => 'debugging',
                 'options'      => [
                     [
                         'content'           => '繃緊神經在紙上手寫推演每一步陣列變化與閉包記憶體參考，拼命拿滿分',
@@ -778,6 +798,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'midterm',
+                'image_name'   => 'database',
                 'options'      => [
                     [
                         'content'           => '改用 `JOIN` 語法與 Eager Loading 重寫所有關聯查詢並逐一測試',
@@ -815,6 +836,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'midterm',
+                'image_name'   => 'git',
                 'options'      => [
                     [
                         'content'           => '心臟狂跳地敲下 `git reflog` 逐筆比對雜湊碼，耗費兩小時拼回所有檔案',
@@ -852,6 +874,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'midterm',
+                'image_name'   => 'api',
                 'options'      => [
                     [
                         'content'           => '翻遍伺服器設定檔與瀏覽器安全政策，硬把跨域請求與憑證傳遞調通',
@@ -889,6 +912,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'midterm',
+                'image_name'   => 'database',
                 'options'      => [
                     [
                         'content'           => '寫一支新的 Migration 修正欄位並重寫全部假資料填充腳本',
@@ -926,6 +950,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'midterm',
+                'image_name'   => 'api',
                 'options'      => [
                     [
                         'content'           => '為每個可能為 null 或格式異常的欄位寫滿多層防呆與正規表達式清洗',
@@ -963,6 +988,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'midterm',
+                'image_name'   => 'teamwork',
                 'options'      => [
                     [
                         'content'           => '咬牙答應組長，連續三天加班硬把即時聊天室雛形趕出來',
@@ -1000,6 +1026,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'midterm',
+                'image_name'   => 'database',
                 'options'      => [
                     [
                         'content'           => '全面重寫所有 SQL 查詢為參數化綁定，並加上嚴格的後端正規驗證',
@@ -1037,6 +1064,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'midterm',
+                'image_name'   => 'environment',
                 'options'      => [
                     [
                         'content'           => '打開命令提示字元查 PID、強制結束程序並修改 Apache 與 MySQL 埠號',
@@ -1074,6 +1102,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'midterm',
+                'image_name'   => 'api',
                 'options'      => [
                     [
                         'content'           => '逐行追蹤瀏覽器 Cookie、SameSite 屬性與後端 Session 生命週期直到修好',
@@ -1111,6 +1140,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'midterm',
+                'image_name'   => 'teamwork',
                 'options'      => [
                     [
                         'content'           => '自己一個人扛下所有簡報與海報排版，忙到半夜才把檔案生出來',
@@ -1148,6 +1178,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'midterm',
+                'image_name'   => 'classmates',
                 'options'      => [
                     [
                         'content'           => '犧牲午休時間跟著強者一起燒腦推導雙指標與時間複雜度優化',
@@ -1185,6 +1216,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'midterm',
+                'image_name'   => 'git',
                 'options'      => [
                     [
                         'content'           => '緊急查指令用 `git filter-branch` 徹底清除歷史紀錄裡的金鑰並重換所有密碼',
@@ -1222,6 +1254,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'midterm',
+                'image_name'   => 'teamwork',
                 'options'      => [
                     [
                         'content'           => '答應參戰！週末兩天不眠不休全力衝刺做出完整產品原型',
@@ -1259,6 +1292,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'midterm',
+                'image_name'   => 'teamwork',
                 'options'      => [
                     [
                         'content'           => '反覆猜測客戶心意改了五版動態特效，改到快把滑鼠摔爛',
@@ -1296,6 +1330,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'midterm',
+                'image_name'   => 'api',
                 'options'      => [
                     [
                         'content'           => '在後端手寫串流分塊讀取與 GD 圖片壓縮演算法，把記憶體佔用壓到最低',
@@ -1333,6 +1368,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'midterm',
+                'image_name'   => 'debugging',
                 'options'      => [
                     [
                         'content'           => '發現只是少寫一個等號後氣到捶桌子，強忍怒火繼續把剩下的單元測試補完',
@@ -1370,6 +1406,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'midterm',
+                'image_name'   => 'barbecue',
                 'options'      => [
                     [
                         'content'           => '婉拒聚餐留在空蕩蕩的教室獨自加班寫作業，聞著別人身上烤肉味寫扣',
@@ -1407,6 +1444,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'late',
+                'image_name'   => 'deployment',
                 'options'      => [
                     [
                         'content'           => '對著全黑的 Linux SSH 終端機逐行排查權限與 Nginx 設定直到半夜上線',
@@ -1444,6 +1482,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'late',
+                'image_name'   => 'career',
                 'options'      => [
                     [
                         'content'           => '熬夜把履歷全部打掉重寫，為每個專案補上詳細架構圖與技術量化指標',
@@ -1481,6 +1520,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'late',
+                'image_name'   => 'career',
                 'options'      => [
                     [
                         'content'           => '硬著頭皮在白板前苦思十分鐘，一步步推導出遞迴與交易隔離層級解答',
@@ -1518,6 +1558,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'late',
+                'image_name'   => 'database',
                 'options'      => [
                     [
                         'content'           => '重新執行資料庫重置並手寫一支貼近真實商業情境的龐大種子資料腳本',
@@ -1555,6 +1596,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'late',
+                'image_name'   => 'deployment',
                 'options'      => [
                     [
                         'content'           => '逐一壓縮圖片、拆分 CSS 與 JS 並調整快取標頭，硬把分數刷上 95 分',
@@ -1592,6 +1634,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'late',
+                'image_name'   => 'career',
                 'options'      => [
                     [
                         'content'           => '精選 15 家心儀企業，針對每家公司產品逐一客製化履歷與求職信寫到深夜',
@@ -1629,6 +1672,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'late',
+                'image_name'   => 'teamwork',
                 'options'      => [
                     [
                         'content'           => '不甘心放棄，連續兩晚熬夜硬把剩餘兩個次要功能全部趕工寫完',
@@ -1666,6 +1710,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'late',
+                'image_name'   => 'deployment',
                 'options'      => [
                     [
                         'content'           => '花整個晚上繪製系統架構圖、ER Model 與詳細的本地部署教學文件',
@@ -1703,6 +1748,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'late',
+                'image_name'   => 'career',
                 'options'      => [
                     [
                         'content'           => '看到別人上岸焦慮到失眠，半夜爬起來瘋狂刷題與修改作品集',
@@ -1740,6 +1786,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'late',
+                'image_name'   => 'deployment',
                 'options'      => [
                     [
                         'content'           => '在筆電本機端架設好完整的離線資料庫與本地伺服器備援環境',
@@ -1777,6 +1824,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'late',
+                'image_name'   => 'career',
                 'options'      => [
                     [
                         'content'           => '反覆研究各家公司財報與市場薪資落點，寫出詳盡的期望待遇分析表',
@@ -1814,6 +1862,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'late',
+                'image_name'   => 'overtime',
                 'options'      => [
                     [
                         'content'           => '全組連線進行兩小時高強度破壞性測試，並連夜修完所有極端邊界 Bug',
@@ -1851,6 +1900,7 @@ class EventSeeder extends Seeder
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'late',
+                'image_name'   => 'farewell',
                 'options'      => [
                     [
                         'content'           => '趁著最後一小時把這三個月的筆記與程式碼全部整理歸檔並上傳備份',

@@ -124,7 +124,7 @@
 
                         <!-- 事件圖片：16:9 -->
                         <div class="event-image-area ratio ratio-16x9">
-                            <img id="event-image" src="{{ asset('images/events/classroom.png') }}" alt="事件場景示意圖片" class="event-image img-fluid">
+                            <img id="event-image" src="{{ asset('images/events/default.png') }}" alt="事件場景示意圖片" class="event-image img-fluid">
                         </div>
 
                         <!-- 事件敘事面板 -->

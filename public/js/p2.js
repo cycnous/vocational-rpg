@@ -48,6 +48,23 @@ async function loadCurrentEvent() {
         const event = data.event;
         if (event) {
             document.getElementById('event-title').innerText = event.title;
+
+            // 新增：動態切換事件圖片
+            // 改用 window.location.origin 來確保一定會有完整的網域與 Port (127.0.0.1:8000)
+            const eventImage = document.getElementById('event-image');
+            if (eventImage) {
+                const imageName = event.image_name ? event.image_name : 'default';
+
+                // 取得根網址 (例如 http://127.0.0.1:8000)
+                const baseUrl = window.location.origin;
+
+                // 組合出完整的圖片網址（如果你的專案在子目錄，可再加上對應資料夾，否則直接對應 public/images/）
+                eventImage.src = `${baseUrl}/images/events/${imageName}.png`;
+
+                // 也可以透過 console 檢查組出來的路徑是否正確
+                console.log("Event Image URL:", eventImage.src);
+            }
+
             typeWriter('typewriter-text', event.description, 20, () => {
                 const optionsBox = document.getElementById('options-container');
                 optionsBox.innerHTML = '';
