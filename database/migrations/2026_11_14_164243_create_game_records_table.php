@@ -19,7 +19,7 @@ return new class extends Migration
             $table->tinyInteger('final_week')->comment('最終存活週數');              //（1–12）
             $table->integer('final_code_power')->comment('最終程式力數值');
             $table->integer('final_san_value')->comment('最終理智值數值');
-            $table->integer('final_liver_health')->comment('最終肝指數數值');
+            $table->integer('final_liver_health')->comment('最終健康值數值');
             $table->integer('attendance_hours')->comment('累積請假時數');            // 超過48hr退訓)
             $table->integer('ending_id')->comment('達成的結局 ID');
             $table->timestamp('finished_at')->comment('結算通關時間戳記');

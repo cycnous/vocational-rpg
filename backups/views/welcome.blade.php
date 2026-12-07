@@ -73,13 +73,13 @@
                         </div>
                         <div class="col-4">
                             <div class="p-2 bg-dark rounded border border-secondary">
-                                <small class="text-secondary d-block">初始理智</small>
+                                <small class="text-secondary d-block">初始理智值</small>
                                 <strong class="text-info" id="stat-san">100</strong>
                             </div>
                         </div>
                         <div class="col-4">
                             <div class="p-2 bg-dark rounded border border-secondary">
-                                <small class="text-secondary d-block">初始肝指數</small>
+                                <small class="text-secondary d-block">初始健康值</small>
                                 <strong class="text-danger" id="stat-liver">90</strong>
                             </div>
                         </div>

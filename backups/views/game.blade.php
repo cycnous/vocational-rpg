@@ -346,7 +346,7 @@
     async function takeLeave() {
         const result = await Swal.fire({
             title: '確定要申請半天假嗎？',
-            text: '這將會消耗本週的事件機會，累積 +4 小時出勤異常，但能稍微恢復 San 值與肝指數！',
+            text: '這將會消耗本週的事件機會，累積 +4 小時出勤異常，但能稍微恢復 San 值與健康值！',
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',

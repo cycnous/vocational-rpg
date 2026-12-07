@@ -20,7 +20,7 @@ return new class extends Migration
             $table->tinyInteger('current_part')->default(1)->comment('目前進行到第幾part');               // (1/2)
             $table->integer('code_power')->default(50)->comment('程式力數值');
             $table->integer('san_value')->default(100)->comment('理智值數值');
-            $table->integer('liver_health')->default(100)->comment('肝指數數值');
+            $table->integer('liver_health')->default(100)->comment('健康值數值');
             $table->integer('attendance_hours')->default(0)->comment('累積請假時數');                   // (超過48hr退訓)
             $table->tinyInteger('rescue_chances')->default(2)->comment('剩餘救援次數');
             $table->unsignedBigInteger('current_event_id')->nullable()->comment('當前面對的事件 ID');   // (防 F5 重整洗題)

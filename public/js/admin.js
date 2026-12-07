@@ -127,7 +127,7 @@ $(document).ready(function () {
                                    style="background: var(--panel-dark); color: var(--text-main); border-color: var(--border-main);">
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label small text-muted">肝指數 (liver_change)</label>
+                            <label class="form-label small text-muted">健康值 (liver_change)</label>
                             <input type="number" name="options[${optionIndex}][liver_change]" class="form-control form-control-sm stat-input" 
                                    min="-15" max="15" value="0"
                                    style="background: var(--panel-dark); color: var(--text-main); border-color: var(--border-main);">

@@ -20,7 +20,7 @@ class EventOption extends Model
         'required_class',    // 身分限制（如 'veteran' 或 null）
         'code_power_change', // 程式力增減
         'san_change',        // 理智值增減
-        'liver_change',      // 肝指數增減
+        'liver_change',      // 健康值增減
         'attendance_delta',  // 出勤率變化
         'result_text',       // 選擇後的結果回饋文字
     ];

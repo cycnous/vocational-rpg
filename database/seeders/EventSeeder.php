@@ -85,7 +85,7 @@ class EventSeeder extends Seeder
                         'san_change'        => -12,
                         'liver_change'      => -10,
                         'attendance_delta'  => 0,
-                        'result_text'       => '專案順利跑起來了，但連續通宵重構讓你的理智與肝指數雙雙拉警報！',
+                        'result_text'       => '專案順利跑起來了，但連續通宵重構讓你的理智與健康值雙雙拉警報！',
                     ],
                     [
                         'content'           => '優先確保核心 CRUD 流程能順暢運作，暫時先隱藏未完成頁面',
@@ -224,7 +224,7 @@ class EventSeeder extends Seeder
             [
                 'id'           => 6,
                 'title'        => 'CSS 置中世紀難題',
-                'description'  => '明明只是一個簡單的登入卡片，為什麼 `justify-content: center` 和 `margin: 0 auto` 怎麼調都偏右邊 20px？距離下課只剩 15 分鐘。',
+                'description'  => '明明只是一個簡單的登入卡片，為什麼 "justify-content: center" 和 "margin: 0 auto" 怎麼調都偏右邊 20px？距離下課只剩 15 分鐘。',
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'early',
@@ -262,14 +262,14 @@ class EventSeeder extends Seeder
             [
                 'id'           => 7,
                 'title'        => 'Git 第一次 Push 就衝突',
-                'description'  => '剛學會 `git add` 與 `git commit`，結果一執行 `git push` 終端機就跳出一整排紅字 `rejected (fetch first)`，你完全看不懂發生了什麼事。',
+                'description'  => '剛學會 "git add" 與 "git commit"，結果一執行 "git push" 終端機就跳出一整排紅字 "rejected (fetch first)"，你完全看不懂發生了什麼事。',
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'early',
                 'image_name'   => 'git',
                 'options'      => [
                     [
-                        'content'           => '直接下 `git pull` 把遠端變更拉下來，對著滿螢幕 `<<<<<<< HEAD` 硬解衝突',
+                        'content'           => '直接下 "git pull" 把遠端變更拉下來，對著滿螢幕 "<<<<<<< HEAD" 硬解衝突',
                         'required_class'    => null,
                         'code_power_change' => 7,
                         'san_change'        => -7,
@@ -300,14 +300,14 @@ class EventSeeder extends Seeder
             [
                 'id'           => 8,
                 'title'        => 'HTML 語意化標籤大掃除',
-                'description'  => '講師批改作業時指出你的網頁通通都是 `<div>` 包 `<div>`，簡直是「Div 地獄」，要求全部重構成符合無障礙規範的語意化標籤。',
+                'description'  => '講師批改作業時指出你的網頁通通都是 "<div>" 包 "<div>"，簡直是「Div 地獄」，要求全部重構成符合無障礙規範的語意化標籤。',
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'early',
                 'image_name'   => 'frontend',
                 'options'      => [
                     [
-                        'content'           => '對照 MDN 無障礙規範，把全站上百個 `<div>` 逐一重構成語意化標籤',
+                        'content'           => '對照 MDN 無障礙規範，把全站上百個 "<div>" 逐一重構成語意化標籤',
                         'required_class'    => null,
                         'code_power_change' => 6,
                         'san_change'        => -6,
@@ -354,7 +354,7 @@ class EventSeeder extends Seeder
                         'result_text'       => '調完 iPhone 換 Android 破版，反覆測試讓你的耐心幾乎見底。',
                     ],
                     [
-                        'content'           => '直接套用 `flex-wrap: wrap` 讓導覽列自動換行，先求不出現水平捲軸就好',
+                        'content'           => '直接套用 "flex-wrap: wrap" 讓導覽列自動換行，先求不出現水平捲軸就好',
                         'required_class'    => null,
                         'code_power_change' => 3,
                         'san_change'        => 2,
@@ -376,14 +376,14 @@ class EventSeeder extends Seeder
             [
                 'id'           => 10,
                 'title'        => 'JavaScript 非同步執行順序迷航',
-                'description'  => '你寫了一段 `fetch` 抓資料，結果 `console.log` 印出來的永遠是 `undefined`，資料總是慢半拍才出現。',
+                'description'  => '你寫了一段 "fetch" 抓資料，結果 "console.log" 印出來的永遠是 "undefined"，資料總是慢半拍才出現。',
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'early',
                 'image_name'   => 'debugging',
                 'options'      => [
                     [
-                        'content'           => '翻遍技術文章重寫成 `async / await` 並加上完整錯誤捕捉',
+                        'content'           => '翻遍技術文章重寫成 "async / await" 並加上完整錯誤捕捉',
                         'required_class'    => null,
                         'code_power_change' => 8,
                         'san_change'        => -6,
@@ -392,7 +392,7 @@ class EventSeeder extends Seeder
                         'result_text'       => '搞懂非同步時間差燒掉了大量腦細胞，腦袋嗡嗡作響但功力大增！',
                     ],
                     [
-                        'content'           => '先在畫面加上 `setTimeout` 延遲半秒再渲染，眼不見為淨',
+                        'content'           => '先在畫面加上 "setTimeout" 延遲半秒再渲染，眼不見為淨',
                         'required_class'    => null,
                         'code_power_change' => 1,
                         'san_change'        => 4,
@@ -401,7 +401,7 @@ class EventSeeder extends Seeder
                         'result_text'       => '雖然是非常不講武德的寫法，但資料確實顯示出來了，先下課吃飯要緊！',
                     ],
                     [
-                        'content'           => '【滿級重練大佬】直接用 `Promise.all` 併發處理多支 API 請求並寫好封裝工具函式',
+                        'content'           => '【滿級重練大佬】直接用 "Promise.all" 併發處理多支 API 請求並寫好封裝工具函式',
                         'required_class'    => 'veteran',
                         'code_power_change' => 10,
                         'san_change'        => 1,
@@ -414,7 +414,7 @@ class EventSeeder extends Seeder
             [
                 'id'           => 11,
                 'title'        => 'Bootstrap 格線系統失控',
-                'description'  => '想用 Bootstrap 的 `row` 和 `col-md-4` 排三張卡片，結果因為自己多寫了一層 `padding`，導致第三張卡片永遠被擠到下一行。',
+                'description'  => '想用 Bootstrap 的 "row" 和 "col-md-4" 排三張卡片，結果因為自己多寫了一層 "padding"，導致第三張卡片永遠被擠到下一行。',
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'early',
@@ -604,7 +604,7 @@ class EventSeeder extends Seeder
             [
                 'id'           => 16,
                 'title'        => '變數命名選擇困難症',
-                'description'  => '寫函式時卡在要取名為 `getUserData`、`fetchUserInfo` 還是 `loadProfile`，盯著螢幕發呆了整整二十分鐘。',
+                'description'  => '寫函式時卡在要取名為 "getUserData"、"fetchUserInfo" 還是 "loadProfile"，盯著螢幕發呆了整整二十分鐘。',
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'early',
@@ -620,7 +620,7 @@ class EventSeeder extends Seeder
                         'result_text'       => '改到眼花撩亂還差點改壞功能，雖然程式碼變美了但精神力大減。',
                     ],
                     [
-                        'content'           => '隨便取個 `tempData1`、`tempData2` 先跑通再說，下課準時走人',
+                        'content'           => '隨便取個 "tempData1"、"tempData2" 先跑通再說，下課準時走人',
                         'required_class'    => null,
                         'code_power_change' => 2,
                         'san_change'        => 4,
@@ -801,7 +801,7 @@ class EventSeeder extends Seeder
                 'image_name'   => 'database',
                 'options'      => [
                     [
-                        'content'           => '改用 `JOIN` 語法與 Eager Loading 重寫所有關聯查詢並逐一測試',
+                        'content'           => '改用 "JOIN" 語法與 Eager Loading 重寫所有關聯查詢並逐一測試',
                         'required_class'    => null,
                         'code_power_change' => 10,
                         'san_change'        => -7,
@@ -832,14 +832,14 @@ class EventSeeder extends Seeder
             [
                 'id'           => 22,
                 'title'        => '組員直接 Force Push 蓋掉主線',
-                'description'  => '專題組員在解衝突時不小心下了 `git push -f`，把你昨晚熬夜寫好的三個 Controller 檔案直接從遠端倉庫抹除。',
+                'description'  => '專題組員在解衝突時不小心下了 "git push -f"，把你昨晚熬夜寫好的三個 Controller 檔案直接從遠端倉庫抹除。',
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'midterm',
                 'image_name'   => 'git',
                 'options'      => [
                     [
-                        'content'           => '心臟狂跳地敲下 `git reflog` 逐筆比對雜湊碼，耗費兩小時拼回所有檔案',
+                        'content'           => '心臟狂跳地敲下 "git reflog" 逐筆比對雜湊碼，耗費兩小時拼回所有檔案',
                         'required_class'    => null,
                         'code_power_change' => 10,
                         'san_change'        => -10,
@@ -870,7 +870,7 @@ class EventSeeder extends Seeder
             [
                 'id'           => 23,
                 'title'        => 'API 串接 CORS 跨域紅字',
-                'description'  => '前端 Axios 呼叫後端 API 時，瀏覽器無情噴出 `Access-Control-Allow-Origin` 錯誤，前後端組員開始互相甩鍋。',
+                'description'  => '前端 Axios 呼叫後端 API 時，瀏覽器無情噴出 "Access-Control-Allow-Origin" 錯誤，前後端組員開始互相甩鍋。',
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'midterm',
@@ -908,7 +908,7 @@ class EventSeeder extends Seeder
             [
                 'id'           => 24,
                 'title'        => '資料庫 Migration 欄位打錯字',
-                'description'  => '資料表已經塞了上百筆測試假資料，才發現外鍵欄位把 `user_id` 拼成了 `usr_id`，改下去可能整組資料要重灌。',
+                'description'  => '資料表已經塞了上百筆測試假資料，才發現外鍵欄位把 "user_id" 拼成了 "usr_id"，改下去可能整組資料要重灌。',
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'midterm',
@@ -930,7 +930,7 @@ class EventSeeder extends Seeder
                         'san_change'        => 3,
                         'liver_change'      => 0,
                         'attendance_delta'  => 0,
-                        'result_text'       => '只要全組都知道那個欄位叫 `usr_id` 就沒問題了，省下大把時間！',
+                        'result_text'       => '只要全組都知道那個欄位叫 "usr_id" 就沒問題了，省下大把時間！',
                     ],
                     [
                         'content'           => '【轉職初心勇者】把資料表關聯圖重新手繪在白板上全組核對一次，確保再也不會拼錯欄位',
@@ -1022,7 +1022,7 @@ class EventSeeder extends Seeder
             [
                 'id'           => 27,
                 'title'        => 'SQL 注入與表單驗證漏洞',
-                'description'  => '測試時你在搜尋框隨手輸入了一個單引號 `\'`，結果整個後端直接噴出資料庫語法錯誤畫面。',
+                'description'  => '測試時你在搜尋框隨手輸入了一個單引號 "\'"，結果整個後端直接噴出資料庫語法錯誤畫面。',
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'midterm',
@@ -1212,14 +1212,14 @@ class EventSeeder extends Seeder
             [
                 'id'           => 32,
                 'title'        => '第三方金流 / 地圖 API 金鑰外洩危機',
-                'description'  => '差點把寫著真實 API Key 的 `.env` 檔案一起 commit 推上公開的 GitHub Repository！',
+                'description'  => '差點把寫著真實 API Key 的 ".env" 檔案一起 commit 推上公開的 GitHub Repository！',
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'midterm',
                 'image_name'   => 'git',
                 'options'      => [
                     [
-                        'content'           => '緊急查指令用 `git filter-branch` 徹底清除歷史紀錄裡的金鑰並重換所有密碼',
+                        'content'           => '緊急查指令用 "git filter-branch" 徹底清除歷史紀錄裡的金鑰並重換所有密碼',
                         'required_class'    => null,
                         'code_power_change' => 9,
                         'san_change'        => -9,
@@ -1237,7 +1237,7 @@ class EventSeeder extends Seeder
                         'result_text'       => '一鍵轉私人倉庫最省事，先壓壓驚再說！',
                     ],
                     [
-                        'content'           => '【優化畢業生】建立標準化 `.env.example` 與環境交接 SOP，確保全組開發環境安全一致',
+                        'content'           => '【優化畢業生】建立標準化 ".env.example" 與環境交接 SOP，確保全組開發環境安全一致',
                         'required_class'    => 'graduate',
                         'code_power_change' => 7,
                         'san_change'        => 4,
@@ -1364,7 +1364,7 @@ class EventSeeder extends Seeder
             [
                 'id'           => 36,
                 'title'        => '深夜除錯的橡皮鴨時刻',
-                'description'  => '對著螢幕上的 Bug 苦戰三小時無解，正準備放棄時，突然發現只是把 `==` 寫成了 `=`。',
+                'description'  => '對著螢幕上的 Bug 苦戰三小時無解，正準備放棄時，突然發現只是把 "==" 寫成了 "="。',
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'midterm',
@@ -1440,7 +1440,7 @@ class EventSeeder extends Seeder
             [
                 'id'           => 38,
                 'title'        => '雲端伺服器部署權限地獄',
-                'description'  => '把專案部署到 Linux 雲端主機時，網站一直回傳 `403 Forbidden` 與 `500 Server Error`，原來是資料夾權限與 `.htaccess` 設定問題。',
+                'description'  => '把專案部署到 Linux 雲端主機時，網站一直回傳 "403 Forbidden" 與 "500 Server Error"，原來是資料夾權限與 ".htaccess" 設定問題。',
                 'event_type'   => 'random',
                 'trigger_week' => null,
                 'phase'        => 'late',
@@ -1681,7 +1681,7 @@ class EventSeeder extends Seeder
                         'san_change'        => -9,
                         'liver_change'      => -8,
                         'attendance_delta'  => 0,
-                        'result_text'       => '功能全數到齊了，但你的精神與肝指數也逼近臨界點！',
+                        'result_text'       => '功能全數到齊了，但你的精神與健康值也逼近臨界點！',
                     ],
                     [
                         'content'           => '果斷砍掉次要功能並把入口按鈕隱藏，安心準時下班養精蓄銳',
@@ -1845,7 +1845,7 @@ class EventSeeder extends Seeder
                         'result_text'       => '先求有再求好，完全不為數字內耗自己！',
                     ],
                     [
-                        'content'           => '【輪班星人倖存者】想起以前領血汗加班費的日子，底氣十足地開出對得起自己肝指數的理想薪資',
+                        'content'           => '【輪班星人倖存者】想起以前領血汗加班費的日子，底氣十足地開出對得起自己健康值的理想薪資',
                         'required_class'    => 'survivor',
                         'code_power_change' => 3,
                         'san_change'        => 7,

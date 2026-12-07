@@ -89,7 +89,7 @@
         <div class="tab-pane fade show active" id="ranking-pane" role="tabpanel">
             <div class="cyber-panel overflow-hidden shadow">
                 <div class="px-3 py-2 bg-dark border-bottom border-secondary d-flex justify-content-between align-items-center small text-secondary font-monospace">
-                    <span><i class="fa-solid fa-sort-amount-down text-info me-1"></i> 排序規則：程式力 > 剩餘肝指數 > 剩餘 San 值 > 達成先後</span>
+                    <span><i class="fa-solid fa-sort-amount-down text-info me-1"></i> 排序規則：程式力 > 剩餘健康值 > 剩餘 理智值 > 達成先後</span>
                 </div>
                 <div class="table-responsive">
                     <table class="table table-cyber table-hover mb-0 align-middle text-center font-monospace">
@@ -127,9 +127,9 @@
                                 <td>Week {{ $player->final_week }}</td>
                                 <td><span class="text-success fw-bold fs-6">{{ $player->final_code_power }}</span></td>
                                 <td class="small">
-                                    <span class="text-warning" title="剩餘肝指數"><i class="fa-solid fa-heart-pulse me-1"></i>{{ $player->final_liver_health ?? '-' }}</span>
+                                    <span class="text-warning" title="剩餘健康值"><i class="fa-solid fa-heart-pulse me-1"></i>{{ $player->final_liver_health ?? '-' }}</span>
                                     <span class="text-secondary mx-1">/</span>
-                                    <span class="text-info" title="剩餘精神值"><i class="fa-solid fa-brain me-1"></i>{{ $player->final_san_value ?? '-' }}</span>
+                                    <span class="text-info" title="剩餘理智值"><i class="fa-solid fa-brain me-1"></i>{{ $player->final_san_value ?? '-' }}</span>
                                 </td>
                                 <td><span class="text-danger fw-bold fs-6">{{ $player->attendance_hours }}</span></td>
                                 <td><span class="badge bg-primary">{{ $player->ending->title ?? '未知結局' }}</span></td>

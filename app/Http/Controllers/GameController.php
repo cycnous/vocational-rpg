@@ -53,7 +53,7 @@ class GameController extends Controller
             'background_class' => $bgKey,
             'code_power'       => $config['code_power'],       // 讀取設定檔的程式力
             'san_value'        => $config['san_value'],        // 讀取設定檔的理智值
-            'liver_health'     => $config['liver_health'],     // 讀取設定檔的肝指數
+            'liver_health'     => $config['liver_health'],     // 讀取設定檔的健康值
             'attendance_hours' => 0,                           // 請假時數
             'rescue_chances'   => 2,                           // 救援機會
             'current_week'     => 1,                           // 從第 1 週開始
@@ -453,8 +453,8 @@ class GameController extends Controller
         // 1. 生存排行榜資料 (前 20 名)
         $topPlayers = GameRecord::with('ending')
             ->orderBy('final_code_power', 'desc')  // 第 1 優先：程式力最高
-            ->orderBy('final_liver_health', 'desc')       // 第 2 優先：同分時，肝比較健康的人贏
-            ->orderBy('final_san_value', 'desc')         // 第 3 優先：再同分，精神比較穩定的人贏
+            ->orderBy('final_liver_health', 'desc')       // 第 2 優先：同分時，比較健康的人贏
+            ->orderBy('final_san_value', 'desc')         // 第 3 優先：再同分，理智比較穩定的人贏
             ->orderby('attendance_hours', 'asc')   // 第 4 優先: 再同分，請假時數越少的優先
             ->orderBy('finished_at', 'asc')        // 第 5 優先：全同分時，越早破關達成的人贏
             ->take(20)
@@ -514,7 +514,7 @@ class GameController extends Controller
                 $isMatched = false;
             }
 
-            // 4. 肝指數上限（爆肝判定：<= 0）
+            // 4. 健康值上限（爆肝判定：<= 0）
             if (isset($conditions['max_liver']) && $player->liver_health > $conditions['max_liver']) {
                 $isMatched = false;
             }

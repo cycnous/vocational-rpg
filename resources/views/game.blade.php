@@ -237,12 +237,12 @@
                                 <span id="sanity-change" class="status-change" aria-live="polite"></span>
                             </div>
 
-                            <!-- 肝指數 (健康值) -->
+                            <!-- 健康值 -->
                             <div class="adventure-status-item">
                                 <div class="status-heading d-flex justify-content-between mb-1">
                                     <span class="status-label">
                                         <i class="fa-solid fa-heart-pulse stat-icon icon-health" aria-hidden="true"></i>
-                                        肝指數
+                                        健康值
                                     </span>
                                     <span class="status-value stat-wrapper">
                                         <span id="stat-liver">{{ $player->liver_health }}</span> / 100
@@ -250,7 +250,7 @@
                                 </div>
                                 <div class="progress">
                                     <div id="adventure-health-bar" class="progress-bar health-bar" role="progressbar"
-                                        style="width: {{ min(100, $player->liver_health) }}%;" aria-label="肝指數" aria-valuenow="{{ $player->liver_health }}" aria-valuemin="0" aria-valuemax="100">
+                                        style="width: {{ min(100, $player->liver_health) }}%;" aria-label="健康值" aria-valuenow="{{ $player->liver_health }}" aria-valuemin="0" aria-valuemax="100">
                                     </div>
                                 </div>
                                 <span id="health-change" class="status-change" aria-live="polite"></span>

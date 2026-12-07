@@ -86,7 +86,7 @@
                 </div>
                 <div class="col-4">
                     <div class="stat-badge-box text-center">
-                        <small class="text-secondary d-block">🍺 肝指數</small>
+                        <small class="text-secondary d-block">🍺 健康值</small>
                         <strong class="fs-5 text-danger">{{ $record->final_liver_health }}</strong>
                     </div>
                 </div>

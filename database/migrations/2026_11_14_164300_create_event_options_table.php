@@ -23,7 +23,7 @@ return new class extends Migration
             // 選擇該選項後造成的數值增減
             $table->integer('code_power_change')->default(0)->comment('程式能力變化');
             $table->integer('san_change')->default(0)->comment('理智值變化');
-            $table->integer('liver_change')->default(0)->comment('肝指數/健康值變化');
+            $table->integer('liver_change')->default(0)->comment('健康值變化');
             $table->integer('attendance_delta')->default(0)->comment('出勤率變化');
             $table->text('result_text')->nullable()->comment('選擇後顯示的結果回饋文字（選填）');
 
