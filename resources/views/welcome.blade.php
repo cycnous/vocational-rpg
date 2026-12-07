@@ -292,6 +292,7 @@
     <!-- jQuery -->
     <script src="{{ asset('js/jquery-4.0.0.js') }}"></script>
 
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <!-- 遊戲互動 -->
     <script src="{{ asset('js/main.js') }}"></script>
 </body>

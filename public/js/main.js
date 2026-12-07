@@ -201,19 +201,35 @@ $(function () {
     }
 
     /* =====================================================
-       09｜暱稱驗證
-    ===================================================== */
-    function validatePlayerName() {
+          09｜暱稱驗證（SweetAlert2）
+       ===================================================== */
+    async function validatePlayerName() {
         playerName = $playerName.val().trim();
 
         if (playerName === "") {
-            alert("請先輸入你的冒險者暱稱！");
+            await Swal.fire({
+                icon: "warning",
+                title: "尚未輸入暱稱",
+                text: "請先輸入你的冒險者暱稱！",
+                background: "#292E49",
+                color: "#E4DFF0",
+                confirmButtonColor: "#E5C77C",
+                confirmButtonText: "知道了"
+            });
             $playerName.trigger("focus");
             return false;
         }
 
         if (Array.from(playerName).length > 12) {
-            alert("冒險者暱稱最多只能輸入 12 個字元！");
+            await Swal.fire({
+                icon: "warning",
+                title: "暱稱長度超過上限",
+                text: "冒險者暱稱最多只能輸入 12 個字元！",
+                background: "#292E49",
+                color: "#E4DFF0",
+                confirmButtonColor: "#E5C77C",
+                confirmButtonText: "知道了"
+            });
             $playerName.trigger("focus");
             return false;
         }
@@ -246,12 +262,21 @@ $(function () {
             return;
         }
 
-        if (!validatePlayerName()) {
+        const isNameValid = await validatePlayerName();
+        if (!isNameValid) {
             return;
         }
 
         if (!characters[selectedCharacter]) {
-            alert("請先選擇背景身分！");
+            await Swal.fire({
+                icon: "warning",
+                title: "尚未選擇背景身分",
+                text: "請先選擇背景身分！",
+                background: "#292E49",
+                color: "#E4DFF0",
+                confirmButtonColor: "#E5C77C",
+                confirmButtonText: "知道了"
+            });
             return;
         }
 
