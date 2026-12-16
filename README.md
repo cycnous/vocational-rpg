@@ -1,15 +1,18 @@
-# 🎮 職訓局求職大冒險｜CAREER SURVIVAL RPG
+<div align="center">
 
-> **職業訓練專題成果展示**  
-> 一款結合職訓日常、黑色幽默、數值養成、多重結局與圖鑑收集的網頁文字冒險 RPG。
+# 🎮 職訓局求職大冒險
 
-[![PHP](https://img.shields.io/badge/PHP-8.x-777BB4?logo=php&logoColor=white)](https://www.php.net/)
-[![Laravel](https://img.shields.io/badge/Laravel-Framework-FF2D20?logo=laravel&logoColor=white)](https://laravel.com/)
-[![Bootstrap 5](https://img.shields.io/badge/Bootstrap-5-7952B3?logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Cloud_DB-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![Docker](https://img.shields.io/badge/Docker-Container-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
-[![Render](https://img.shields.io/badge/Render-Deployed-46E3B7?logo=render&logoColor=black)](https://render.com/)
+**一款結合職訓日常吐槽、多結局狀態機與圖鑑收集的網頁文字冒險遊戲**
 
+[![Laravel](https://img.shields.io/badge/Laravel-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com)
+[![PHP](https://img.shields.io/badge/PHP-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net)
+[![Bootstrap 5](https://img.shields.io/badge/Bootstrap_5-7952B3?style=flat-square&logo=bootstrap&logoColor=white)](https://getbootstrap.com)
+[![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white)](https://www.mysql.com)
+[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)](https://developer.mozilla.org)
+
+> 從待業／求職起點出發，挺過 50 場職訓事件、爆肝除錯與專題實戰，解鎖專屬結局與全圖鑑！
+
+</div>
 ---
 
 ## 🌐 線上遊戲展示
